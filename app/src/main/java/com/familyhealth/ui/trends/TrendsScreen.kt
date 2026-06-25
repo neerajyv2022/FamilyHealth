@@ -1,13 +1,14 @@
 package com.familyhealth.ui.trends
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 
@@ -39,9 +40,9 @@ fun TrendsScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
         ) {
-            // Range selector
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 ranges.forEachIndexed { index, range ->
                     SegmentedButton(
@@ -56,7 +57,7 @@ fun TrendsScreen(
             Spacer(Modifier.height(16.dp))
 
             if (state.loading) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
                 return@Scaffold
@@ -67,57 +68,31 @@ fun TrendsScreen(
                 return@Scaffold
             }
 
-            // BP section
             Text("Blood Pressure", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             if (state.bpPoints.isEmpty()) {
-                Text("No BP data for this range", style = MaterialTheme.typography.bodyMedium)
+                Text("No BP data for this range", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                BpChartPlaceholder(state.bpPoints)
+                BpChartComposable(
+                    points = state.bpPoints,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(28.dp))
 
-            // Glucose section
             Text("Blood Glucose", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             if (state.glucosePoints.isEmpty()) {
-                Text("No glucose data for this range", style = MaterialTheme.typography.bodyMedium)
+                Text("No glucose data for this range", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                GlucoseChartPlaceholder(state.glucosePoints)
+                GlucoseChartComposable(
+                    points = state.glucosePoints,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
-        }
-    }
-}
 
-// Placeholder chart composables — replaced with Vico CartesianChartHost in Step 6 implementation
-@Composable
-private fun BpChartPlaceholder(points: List<BpTrendUiPoint>) {
-    Card(modifier = Modifier.fillMaxWidth().height(180.dp)) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("${points.size} data points", style = MaterialTheme.typography.bodyMedium)
-                points.lastOrNull()?.let {
-                    Text(
-                        "Latest: ${it.avgSystolic.toInt()}/${it.avgDiastolic.toInt()} mmHg",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun GlucoseChartPlaceholder(points: List<GlucoseTrendUiPoint>) {
-    Card(modifier = Modifier.fillMaxWidth().height(180.dp)) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("${points.size} data points", style = MaterialTheme.typography.bodyMedium)
-                points.groupBy { it.mealContext }.forEach { (ctx, pts) ->
-                    Text("$ctx: avg ${pts.last().avgValue.toInt()} mg/dL", style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            Spacer(Modifier.height(32.dp))
         }
     }
 }

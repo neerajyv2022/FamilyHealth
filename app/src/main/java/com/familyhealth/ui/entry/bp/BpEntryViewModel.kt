@@ -17,6 +17,7 @@ data class BpEntryState(
     val arm: String? = null,
     val position: String? = null,
     val note: String = "",
+    val ts: Long = System.currentTimeMillis(),
     val systolicError: String? = null,
     val diastolicError: String? = null,
     val loading: Boolean = false,
@@ -46,6 +47,7 @@ class BpEntryViewModel @Inject constructor(
     fun onArmChange(v: String?) = _state.update { it.copy(arm = v) }
     fun onPositionChange(v: String?) = _state.update { it.copy(position = v) }
     fun onNoteChange(v: String) = _state.update { it.copy(note = v) }
+    fun onTsChange(ts: Long) = _state.update { it.copy(ts = ts) }
 
     fun save(subjectId: String) {
         val s = _state.value
@@ -66,7 +68,7 @@ class BpEntryViewModel @Inject constructor(
             try {
                 repo.add(
                     subjectId = subjectId,
-                    ts = System.currentTimeMillis(),
+                    ts = s.ts,
                     systolic = systolicVal,
                     diastolic = diastolicVal,
                     pulse = s.pulse.toIntOrNull(),

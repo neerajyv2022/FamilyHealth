@@ -14,6 +14,7 @@ data class GlucoseEntryState(
     val value: String = "",
     val mealContext: String? = null,
     val note: String = "",
+    val ts: Long = System.currentTimeMillis(),
     val valueError: String? = null,
     val loading: Boolean = false,
     val error: String? = null,
@@ -35,6 +36,7 @@ class GlucoseEntryViewModel @Inject constructor(
 
     fun onMealContextChange(v: String) = _state.update { it.copy(mealContext = v) }
     fun onNoteChange(v: String) = _state.update { it.copy(note = v) }
+    fun onTsChange(ts: Long) = _state.update { it.copy(ts = ts) }
 
     fun save(subjectId: String) {
         val s = _state.value
@@ -54,7 +56,7 @@ class GlucoseEntryViewModel @Inject constructor(
             try {
                 repo.add(
                     subjectId = subjectId,
-                    ts = System.currentTimeMillis(),
+                    ts = s.ts,
                     valueMgdl = floatVal,
                     mealContext = s.mealContext,
                     photoUrl = null,

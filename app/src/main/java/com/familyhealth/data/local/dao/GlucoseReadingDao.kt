@@ -10,6 +10,9 @@ interface GlucoseReadingDao {
     @Query("SELECT * FROM glucose_readings WHERE subjectId = :subjectId ORDER BY ts DESC")
     fun observeForSubject(subjectId: String): Flow<List<GlucoseReadingEntity>>
 
+    @Query("SELECT * FROM glucose_readings WHERE subjectId = :subjectId ORDER BY ts DESC LIMIT 1")
+    suspend fun getLatestForSubject(subjectId: String): GlucoseReadingEntity?
+
     @Query("SELECT * FROM glucose_readings WHERE syncStatus = :status")
     suspend fun getPending(status: SyncStatus = SyncStatus.PENDING): List<GlucoseReadingEntity>
 

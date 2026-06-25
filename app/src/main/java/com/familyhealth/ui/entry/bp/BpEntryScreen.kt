@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.familyhealth.ui.common.DateTimePicker
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,6 +108,13 @@ fun BpEntryScreen(
                     )
                 }
             }
+
+            Text("When", style = MaterialTheme.typography.labelMedium)
+            DateTimePicker(
+                epochMillis = state.ts,
+                onDateTimeSelected = vm::onTsChange,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             OutlinedTextField(
                 value = state.note,
