@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -57,6 +58,7 @@ fun DashboardScreen(
     onLogGlucose: (subjectId: String) -> Unit,
     onViewTrends: (subjectId: String) -> Unit,
     onViewHistory: (subjectId: String, subjectName: String) -> Unit,
+    onInvite: () -> Unit = {},
     vm: DashboardViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsState()
@@ -75,6 +77,9 @@ fun DashboardScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onInvite) {
+                        Icon(Icons.Default.PersonAdd, contentDescription = "Invite family member")
+                    }
                     IconButton(onClick = onManageMembers) {
                         Icon(Icons.Default.Group, contentDescription = "Manage members")
                     }

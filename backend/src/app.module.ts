@@ -6,6 +6,7 @@ import { SubjectsModule } from './subjects/subjects.module';
 import { BpModule } from './bp/bp.module';
 import { GlucoseModule } from './glucose/glucose.module';
 import { TrendsModule } from './trends/trends.module';
+import { InvitesModule } from './invites/invites.module';
 import { initFirebase } from './config/firebase.config';
 
 initFirebase();
@@ -24,6 +25,7 @@ initFirebase();
     BpModule,
     GlucoseModule,
     TrendsModule,
+    InvitesModule,
   ],
 })
 export class AppModule {}

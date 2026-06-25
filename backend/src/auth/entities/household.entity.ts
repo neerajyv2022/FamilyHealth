@@ -15,6 +15,9 @@ export class Household {
   @Column({ type: 'text' })
   name: string;
 
+  @Column({ type: 'text', default: 'family' })
+  type: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

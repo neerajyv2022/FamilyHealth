@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
-import { FirebaseAuthGuard } from '../common/guards/firebase-auth.guard';
+import { FirebaseTokenGuard } from '../common/guards/firebase-token.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -9,22 +9,26 @@ export class AuthController {
 
   /**
    * Called once after first Firebase sign-in.
+   * Uses FirebaseTokenGuard (JWT-only) so new users who have no DB record can call this.
    * Idempotent — calling again for an existing uid returns the existing user.
    */
   @Post('register')
-  @UseGuards(FirebaseAuthGuard)
+  @UseGuards(FirebaseTokenGuard)
   @HttpCode(200)
   async register(
-    @Req() req: { user: { firebaseUid: string } },
+    @Req() req: { firebaseUid: string },
     @Body() dto: RegisterDto,
   ) {
-    const { user, created } = await this.authService.upsertUser(
-      req.user.firebaseUid,
+    const { user, householdType, created } = await this.authService.upsertUser(
+      req.firebaseUid,
       dto.householdName,
+      dto.displayName,
+      dto.mode,
     );
     return {
       userId: user.id,
       householdId: user.householdId,
+      householdType,
       role: user.role,
       created,
     };

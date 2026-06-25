@@ -1,12 +1,21 @@
 package com.familyhealth.data.remote.api
 
+import com.familyhealth.data.remote.dto.AcceptInviteRequest
 import com.familyhealth.data.remote.dto.CreateBpReadingRequest
 import com.familyhealth.data.remote.dto.CreateGlucoseReadingRequest
+import com.familyhealth.data.remote.dto.CreateInviteRequest
+import com.familyhealth.data.remote.dto.CreateInviteResponse
 import com.familyhealth.data.remote.dto.CreateSubjectRequest
+import com.familyhealth.data.remote.dto.InvitePreviewResponse
+import com.familyhealth.data.remote.dto.RegisterRequest
+import com.familyhealth.data.remote.dto.RegisterResponse
 import retrofit2.Response
 import retrofit2.http.*
 
 interface FamilyHealthApi {
+
+    @POST("auth/register")
+    suspend fun register(@Body body: RegisterRequest): Response<RegisterResponse>
 
     @POST("subjects")
     suspend fun createSubject(@Body body: CreateSubjectRequest): Response<Unit>
@@ -28,4 +37,16 @@ interface FamilyHealthApi {
         @Path("subjectId") subjectId: String,
         @Query("range") range: String,
     ): Response<List<Map<String, Any>>>
+
+    @POST("invites")
+    suspend fun createInvite(@Body body: CreateInviteRequest): Response<CreateInviteResponse>
+
+    @GET("invites/{token}")
+    suspend fun validateInvite(@Path("token") token: String): Response<InvitePreviewResponse>
+
+    @POST("invites/{token}/accept")
+    suspend fun acceptInvite(
+        @Path("token") token: String,
+        @Body body: AcceptInviteRequest,
+    ): Response<RegisterResponse>
 }

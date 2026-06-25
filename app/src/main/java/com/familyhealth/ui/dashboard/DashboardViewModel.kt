@@ -7,6 +7,7 @@ import com.familyhealth.data.local.dao.GlucoseReadingDao
 import com.familyhealth.data.local.entity.BpReadingEntity
 import com.familyhealth.data.local.entity.GlucoseReadingEntity
 import com.familyhealth.data.repository.SubjectRepository
+import com.familyhealth.data.repository.UserPreferencesRepository
 import com.familyhealth.domain.model.Subject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,6 +23,7 @@ data class SubjectSummary(
 data class DashboardUiState(
     val summaries: List<SubjectSummary> = emptyList(),
     val loading: Boolean = true,
+    val isIndividual: Boolean = false,
 )
 
 @HiltViewModel
@@ -29,9 +31,10 @@ class DashboardViewModel @Inject constructor(
     private val subjectRepo: SubjectRepository,
     private val bpDao: BpReadingDao,
     private val glucoseDao: GlucoseReadingDao,
+    private val prefs: UserPreferencesRepository,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(DashboardUiState())
+    private val _state = MutableStateFlow(DashboardUiState(isIndividual = prefs.isIndividual))
     val state = _state.asStateFlow()
 
     init {

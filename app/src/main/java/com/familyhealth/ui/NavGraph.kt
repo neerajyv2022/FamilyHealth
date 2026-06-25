@@ -6,38 +6,43 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.familyhealth.ui.auth.JoinHouseholdScreen
 import com.familyhealth.ui.auth.LoginScreen
+import com.familyhealth.ui.auth.OnboardingScreen
 import com.familyhealth.ui.dashboard.DashboardScreen
 import com.familyhealth.ui.entry.bp.BpEntryScreen
 import com.familyhealth.ui.entry.glucose.GlucoseEntryScreen
 import com.familyhealth.ui.history.ReadingHistoryScreen
 import com.familyhealth.ui.landing.LandingScreen
+import com.familyhealth.ui.settings.InviteScreen
 import com.familyhealth.ui.subjects.SubjectFormScreen
 import com.familyhealth.ui.subjects.SubjectListScreen
 import com.familyhealth.ui.trends.TrendsScreen
 import com.google.firebase.auth.FirebaseAuth
 
 sealed class Screen(val route: String) {
-    object Landing      : Screen("landing")
-    object Login        : Screen("login")
-    object LoginSignIn  : Screen("login?tab=0")
-    object Dashboard    : Screen("dashboard")
-    object SubjectList  : Screen("subjects")
-    object SubjectForm  : Screen("subjects/form?id={id}") {
+    object Landing       : Screen("landing")
+    object Login         : Screen("login")
+    object Onboarding    : Screen("onboarding")
+    object JoinHousehold : Screen("join-household")
+    object Dashboard     : Screen("dashboard")
+    object SubjectList   : Screen("subjects")
+    object SubjectForm   : Screen("subjects/form?id={id}") {
         fun withId(id: String?) = if (id != null) "subjects/form?id=$id" else "subjects/form"
     }
-    object BpEntry      : Screen("entry/bp/{subjectId}") {
+    object BpEntry       : Screen("entry/bp/{subjectId}") {
         fun withSubject(id: String) = "entry/bp/$id"
     }
-    object GlucoseEntry : Screen("entry/glucose/{subjectId}") {
+    object GlucoseEntry  : Screen("entry/glucose/{subjectId}") {
         fun withSubject(id: String) = "entry/glucose/$id"
     }
-    object Trends       : Screen("trends/{subjectId}") {
+    object Trends        : Screen("trends/{subjectId}") {
         fun withSubject(id: String) = "trends/$id"
     }
     object ReadingHistory : Screen("history/{subjectId}/{subjectName}") {
         fun withSubject(id: String, name: String) = "history/$id/${name.encode()}"
     }
+    object Invite        : Screen("settings/invite")
 }
 
 private fun String.encode() = java.net.URLEncoder.encode(this, "UTF-8")
@@ -67,7 +72,30 @@ fun FamilyHealthNavHost() {
                 onLoginSuccess = {
                     nav.navigate(Screen.Dashboard.route) { popUpTo(0) }
                 },
+                onNeedsOnboarding = {
+                    nav.navigate(Screen.Onboarding.route) { popUpTo(Screen.Login.route) }
+                },
                 initialTab = tab,
+            )
+        }
+
+        composable(Screen.Onboarding.route) {
+            OnboardingScreen(
+                onDone = {
+                    nav.navigate(Screen.Dashboard.route) { popUpTo(0) }
+                },
+                onJoinInstead = {
+                    nav.navigate(Screen.JoinHousehold.route)
+                },
+            )
+        }
+
+        composable(Screen.JoinHousehold.route) {
+            JoinHouseholdScreen(
+                onDone = {
+                    nav.navigate(Screen.Dashboard.route) { popUpTo(0) }
+                },
+                onBack = { nav.popBackStack() },
             )
         }
 
@@ -81,6 +109,7 @@ fun FamilyHealthNavHost() {
                 onViewHistory = { id, name ->
                     nav.navigate("history/$id/${name.encode()}")
                 },
+                onInvite = { nav.navigate(Screen.Invite.route) },
             )
         }
 
@@ -149,6 +178,10 @@ fun FamilyHealthNavHost() {
                 onLogBp = { nav.navigate(Screen.BpEntry.withSubject(subjectId)) },
                 onLogGlucose = { nav.navigate(Screen.GlucoseEntry.withSubject(subjectId)) },
             )
+        }
+
+        composable(Screen.Invite.route) {
+            InviteScreen(onBack = { nav.popBackStack() })
         }
     }
 }

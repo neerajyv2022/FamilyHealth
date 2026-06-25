@@ -27,6 +27,7 @@ private val HeroCoral = Color(0xFFFF6B9D)
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
+    onNeedsOnboarding: () -> Unit,
     initialTab: Int = 0,
     vm: LoginViewModel = hiltViewModel(),
 ) {
@@ -37,12 +38,15 @@ fun LoginScreen(
         if (state.loggedIn) onLoginSuccess()
     }
 
+    LaunchedEffect(state.needsOnboarding) {
+        if (state.needsOnboarding) onNeedsOnboarding()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFFFF8F5)),
     ) {
-        // Branded header — matches Landing gradient
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -75,7 +79,6 @@ fun LoginScreen(
             }
         }
 
-        // Tabs
         TabRow(
             selectedTabIndex = selectedTab,
             containerColor = Color(0xFFFFF8F5),
@@ -93,7 +96,6 @@ fun LoginScreen(
             )
         }
 
-        // Form
         Column(
             modifier = Modifier
                 .fillMaxSize()

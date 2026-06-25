@@ -3,8 +3,8 @@ package com.familyhealth.ui.subjects
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.familyhealth.data.repository.SubjectRepository
+import com.familyhealth.data.repository.UserPreferencesRepository
 import com.familyhealth.domain.model.Subject
-import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -14,6 +14,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SubjectsViewModel @Inject constructor(
     private val repo: SubjectRepository,
+    private val prefs: UserPreferencesRepository,
 ) : ViewModel() {
 
     val subjects = repo.observeAll()
@@ -27,7 +28,7 @@ class SubjectsViewModel @Inject constructor(
         relation: String?,
         onDone: () -> Unit,
     ) {
-        val householdId = "" // TODO: retrieve from stored preferences after auth registration
+        val householdId = prefs.householdId
         viewModelScope.launch {
             if (id == null) {
                 repo.add(name, dob, sex, relation, null, householdId)
