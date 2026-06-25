@@ -4,18 +4,22 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
-import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
-import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
-import com.patrykandpatrick.vico.core.cartesian.data.CartesianChartModelProducer
-import com.patrykandpatrick.vico.core.cartesian.data.lineSeries
+import androidx.compose.ui.unit.sp
 import com.familyhealth.ui.theme.ClinicalColors
+
+private val SystolicColor  = Color(0xFFFF6B9D)
+private val DiastolicColor = Color(0xFF7B61FF)
 
 @Composable
 fun BpChartComposable(
@@ -24,99 +28,129 @@ fun BpChartComposable(
 ) {
     if (points.isEmpty()) return
 
-    val modelProducer = remember { CartesianChartModelProducer() }
+    val density = LocalDensity.current
+    val showLabels = points.size <= 4
+    val textMeasurer = rememberTextMeasurer()
+    val sysStyle = TextStyle(fontSize = 10.sp, color = SystolicColor)
+    val diasStyle = TextStyle(fontSize = 10.sp, color = DiastolicColor)
 
-    LaunchedEffect(points) {
-        modelProducer.runTransaction {
-            lineSeries {
-                series(
-                    x = points.indices.map { it + 1 },
-                    y = points.map { it.avgSystolic },
-                )
-                series(
-                    x = points.indices.map { it + 1 },
-                    y = points.map { it.avgDiastolic },
-                )
+    Column(modifier = modifier) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(bottom = 8.dp),
+        ) {
+            LegendDot(SystolicColor, "Systolic")
+            LegendDot(DiastolicColor, "Diastolic")
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp),
+        ) {
+            // Clinical band overlay
+            Canvas(Modifier.fillMaxSize()) {
+                val h = size.height; val w = size.width
+                fun mmhgToY(v: Float): Float {
+                    val lo = 60f; val hi = 200f
+                    return h * (1f - (v - lo) / (hi - lo))
+                }
+                drawRect(ClinicalColors.BpNormal.copy(alpha = 0.07f),
+                    Offset(0f, mmhgToY(120f)), Size(w, h - mmhgToY(120f)))
+                drawRect(ClinicalColors.BpElevated.copy(alpha = 0.08f),
+                    Offset(0f, mmhgToY(129f)), Size(w, mmhgToY(120f) - mmhgToY(129f)))
+                drawRect(ClinicalColors.BpStage1.copy(alpha = 0.10f),
+                    Offset(0f, mmhgToY(139f)), Size(w, mmhgToY(129f) - mmhgToY(139f)))
+                drawRect(ClinicalColors.BpStage2.copy(alpha = 0.10f),
+                    Offset(0f, mmhgToY(180f)), Size(w, mmhgToY(139f) - mmhgToY(180f)))
+            }
+
+            // Lines + dots
+            val allValues = points.flatMap { listOf(it.avgSystolic, it.avgDiastolic) }
+            val minY = (allValues.minOrNull() ?: 60.0) - 8.0
+            val maxY = (allValues.maxOrNull() ?: 140.0) + 8.0
+
+            Canvas(Modifier.fillMaxSize()) {
+                val n = points.size
+                val padH = with(density) { 24.dp.toPx() }
+                val padTop = with(density) { 20.dp.toPx() }
+                val padBot = with(density) { 12.dp.toPx() }
+                val chartW = size.width - padH * 2
+                val chartH = size.height - padTop - padBot
+                val range = (maxY - minY).coerceAtLeast(10.0)
+                val dotR = with(density) { 5.dp.toPx() }
+                val outR = with(density) { 7.dp.toPx() }
+                val stroke = with(density) { 2.dp.toPx() }
+                val labelGap = with(density) { 3.dp.toPx() }
+
+                fun xOf(i: Int) = if (n == 1) size.width / 2f
+                    else padH + i.toFloat() / (n - 1) * chartW
+                fun yOf(v: Double) = padTop + chartH * (1f - ((v - minY) / range).toFloat())
+
+                // Lines
+                if (n > 1) {
+                    for (i in 0 until n - 1) {
+                        drawLine(SystolicColor.copy(alpha = 0.85f),
+                            Offset(xOf(i), yOf(points[i].avgSystolic)),
+                            Offset(xOf(i + 1), yOf(points[i + 1].avgSystolic)), stroke)
+                        drawLine(DiastolicColor.copy(alpha = 0.85f),
+                            Offset(xOf(i), yOf(points[i].avgDiastolic)),
+                            Offset(xOf(i + 1), yOf(points[i + 1].avgDiastolic)), stroke)
+                    }
+                }
+
+                // Dots + value labels
+                points.forEachIndexed { i, pt ->
+                    val x = xOf(i)
+                    val ys = yOf(pt.avgSystolic)
+                    val yd = yOf(pt.avgDiastolic)
+
+                    drawCircle(Color.White, outR, Offset(x, ys))
+                    drawCircle(SystolicColor, dotR, Offset(x, ys))
+                    drawCircle(Color.White, outR, Offset(x, yd))
+                    drawCircle(DiastolicColor, dotR, Offset(x, yd))
+
+                    if (showLabels) {
+                        val sysMeasured = textMeasurer.measure("${pt.avgSystolic.toInt()}", sysStyle)
+                        val diasMeasured = textMeasurer.measure("${pt.avgDiastolic.toInt()}", diasStyle)
+                        drawText(sysMeasured, topLeft = Offset(
+                            x - sysMeasured.size.width / 2f,
+                            ys - outR - labelGap - sysMeasured.size.height,
+                        ))
+                        drawText(diasMeasured, topLeft = Offset(
+                            x - diasMeasured.size.width / 2f,
+                            yd + outR + labelGap,
+                        ))
+                    }
+                }
+            }
+        }
+
+        // X-axis date labels
+        Spacer(Modifier.height(4.dp))
+        when (points.size) {
+            1 -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                XLabel(points[0].bucket)
+            }
+            else -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                XLabel(points.first().bucket)
+                if (points.size >= 5) XLabel(points[points.size / 2].bucket)
+                XLabel(points.last().bucket)
             }
         }
     }
-
-    Column(modifier = modifier) {
-        // Clinical band legend
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-            BandLegendDot(color = ClinicalColors.BpNormal, label = "Normal")
-            BandLegendDot(color = ClinicalColors.BpElevated, label = "Elevated")
-            BandLegendDot(color = ClinicalColors.BpStage1, label = "Stage 1")
-            BandLegendDot(color = ClinicalColors.BpStage2, label = "Stage 2")
-        }
-
-        Box(Modifier.height(200.dp).fillMaxWidth()) {
-            // Draw clinical band overlay behind the chart
-            BpBandOverlay(Modifier.fillMaxSize())
-
-            CartesianChartHost(
-                chart = rememberCartesianChart(
-                    rememberLineCartesianLayer(),
-                ),
-                modelProducer = modelProducer,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-
-        Spacer(Modifier.height(4.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Systolic (red)", style = MaterialTheme.typography.labelSmall, color = Color(0xFFC0392B))
-            Text("Diastolic (blue)", style = MaterialTheme.typography.labelSmall, color = Color(0xFF2980B9))
-        }
-    }
 }
 
 @Composable
-private fun BpBandOverlay(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val h = size.height
-        val w = size.width
-
-        // Map mmHg range 60–200 to canvas coordinates (top = high)
-        fun mmhgToY(mmhg: Float): Float {
-            val min = 60f; val max = 200f
-            return h * (1f - (mmhg - min) / (max - min))
-        }
-
-        // Normal band (< 120): bottom of canvas to 120
-        drawRect(
-            color = ClinicalColors.BpNormal.copy(alpha = 0.07f),
-            topLeft = Offset(0f, mmhgToY(120f)),
-            size = Size(w, h - mmhgToY(120f)),
-        )
-        // Elevated band (120–129)
-        drawRect(
-            color = ClinicalColors.BpElevated.copy(alpha = 0.08f),
-            topLeft = Offset(0f, mmhgToY(129f)),
-            size = Size(w, mmhgToY(120f) - mmhgToY(129f)),
-        )
-        // Stage 1 band (130–139)
-        drawRect(
-            color = ClinicalColors.BpStage1.copy(alpha = 0.10f),
-            topLeft = Offset(0f, mmhgToY(139f)),
-            size = Size(w, mmhgToY(129f) - mmhgToY(139f)),
-        )
-        // Stage 2 band (140–180)
-        drawRect(
-            color = ClinicalColors.BpStage2.copy(alpha = 0.10f),
-            topLeft = Offset(0f, mmhgToY(180f)),
-            size = Size(w, mmhgToY(139f) - mmhgToY(180f)),
-        )
-    }
-}
-
-@Composable
-private fun BandLegendDot(color: Color, label: String) {
-    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        Canvas(Modifier.size(8.dp)) {
-            drawCircle(color = color)
-        }
+private fun LegendDot(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(8.dp)) { drawCircle(color) }
         Spacer(Modifier.width(4.dp))
         Text(label, style = MaterialTheme.typography.labelSmall)
     }
+}
+
+@Composable
+private fun XLabel(text: String) {
+    Text(text, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

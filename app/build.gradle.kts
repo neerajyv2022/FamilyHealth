@@ -111,10 +111,6 @@ dependencies {
     // Coil
     implementation(libs.coil.compose)
 
-    // Vico charts
-    implementation(libs.vico.compose)
-    implementation(libs.vico.compose.m3)
-
     // CameraX
     implementation(libs.camerax.core)
     implementation(libs.camerax.camera2)

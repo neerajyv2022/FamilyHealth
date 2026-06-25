@@ -13,12 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
-import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
-import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
-import com.patrykandpatrick.vico.core.cartesian.data.CartesianChartModelProducer
-import com.patrykandpatrick.vico.core.cartesian.data.lineSeries
+import androidx.compose.ui.unit.sp
 import com.familyhealth.ui.theme.ClinicalColors
 
 private val mealContextColors = mapOf(
@@ -51,22 +51,13 @@ fun GlucoseChartComposable(
         points.filter { it.mealContext in visibleContexts }
     }
 
-    val modelProducer = remember { CartesianChartModelProducer() }
-
-    LaunchedEffect(filteredPoints) {
-        val byContext = filteredPoints.groupBy { it.mealContext }
-        modelProducer.runTransaction {
-            lineSeries {
-                byContext.values.forEach { ctxPoints ->
-                    val sorted = ctxPoints.sortedBy { it.bucket }
-                    series(
-                        x = sorted.indices.map { it + 1 },
-                        y = sorted.map { it.avgValue },
-                    )
-                }
-            }
-        }
+    val allDates = remember(filteredPoints) {
+        filteredPoints.map { it.bucket }.distinct().sorted()
     }
+
+    val density = LocalDensity.current
+    val showLabels = filteredPoints.size <= 4
+    val textMeasurer = rememberTextMeasurer()
 
     Column(modifier = modifier) {
         // Meal context filter chips
@@ -87,10 +78,7 @@ fun GlucoseChartComposable(
                         }
                     },
                     label = {
-                        Text(
-                            mealContextLabels[ctx] ?: ctx,
-                            style = MaterialTheme.typography.labelSmall,
-                        )
+                        Text(mealContextLabels[ctx] ?: ctx, style = MaterialTheme.typography.labelSmall)
                     },
                 )
             }
@@ -98,17 +86,96 @@ fun GlucoseChartComposable(
 
         Spacer(Modifier.height(8.dp))
 
-        Box(Modifier.height(200.dp).fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp),
+        ) {
             GlucoseBandOverlay(Modifier.fillMaxSize())
 
             if (filteredPoints.isNotEmpty()) {
-                CartesianChartHost(
-                    chart = rememberCartesianChart(
-                        rememberLineCartesianLayer(),
-                    ),
-                    modelProducer = modelProducer,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                val allValues = filteredPoints.map { it.avgValue }
+                val minY = (allValues.minOrNull() ?: 70.0) - 10.0
+                val maxY = (allValues.maxOrNull() ?: 200.0) + 10.0
+
+                Canvas(Modifier.fillMaxSize()) {
+                    val n = allDates.size
+                    if (n == 0) return@Canvas
+
+                    val padH   = with(density) { 24.dp.toPx() }
+                    val padTop = with(density) { 20.dp.toPx() }
+                    val padBot = with(density) { 12.dp.toPx() }
+                    val chartW = size.width - padH * 2
+                    val chartH = size.height - padTop - padBot
+                    val range  = (maxY - minY).coerceAtLeast(10.0)
+                    val dotR   = with(density) { 5.dp.toPx() }
+                    val outR   = with(density) { 7.dp.toPx() }
+                    val stroke = with(density) { 2.dp.toPx() }
+                    val labelGap = with(density) { 3.dp.toPx() }
+
+                    fun xOfDate(date: String): Float {
+                        val idx = allDates.indexOf(date)
+                        return if (n == 1) size.width / 2f
+                        else padH + idx.toFloat() / (n - 1) * chartW
+                    }
+                    fun yOf(v: Double): Float =
+                        padTop + chartH * (1f - ((v - minY) / range).toFloat())
+
+                    visibleContexts.forEach { ctx ->
+                        val color = mealContextColors[ctx] ?: Color.Gray
+                        val ctxPoints = filteredPoints
+                            .filter { it.mealContext == ctx }
+                            .sortedBy { it.bucket }
+
+                        // Lines
+                        if (ctxPoints.size > 1) {
+                            for (i in 0 until ctxPoints.size - 1) {
+                                drawLine(
+                                    color.copy(alpha = 0.85f),
+                                    Offset(xOfDate(ctxPoints[i].bucket), yOf(ctxPoints[i].avgValue)),
+                                    Offset(xOfDate(ctxPoints[i + 1].bucket), yOf(ctxPoints[i + 1].avgValue)),
+                                    stroke,
+                                )
+                            }
+                        }
+
+                        // Dots + value labels
+                        val labelStyle = TextStyle(fontSize = 10.sp, color = color)
+                        ctxPoints.forEach { pt ->
+                            val x = xOfDate(pt.bucket)
+                            val y = yOf(pt.avgValue)
+                            drawCircle(Color.White, outR, Offset(x, y))
+                            drawCircle(color, dotR, Offset(x, y))
+                            if (showLabels) {
+                                val measured = textMeasurer.measure("${pt.avgValue.toInt()}", labelStyle)
+                                drawText(measured, topLeft = Offset(
+                                    x - measured.size.width / 2f,
+                                    y - outR - labelGap - measured.size.height,
+                                ))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // X-axis date labels
+        Spacer(Modifier.height(4.dp))
+        when (allDates.size) {
+            0 -> Unit
+            1 -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(allDates[0], style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            else -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(allDates.first(), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (allDates.size >= 5) {
+                    Text(allDates[allDates.size / 2], style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(allDates.last(), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -135,31 +202,16 @@ fun GlucoseChartComposable(
 @Composable
 private fun GlucoseBandOverlay(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        val h = size.height
-        val w = size.width
-
+        val h = size.height; val w = size.width
         fun mgdlToY(mgdl: Float): Float {
-            val min = 40f; val max = 300f
-            return h * (1f - (mgdl - min) / (max - min))
+            val lo = 40f; val hi = 300f
+            return h * (1f - (mgdl - lo) / (hi - lo))
         }
-
-        // Target band 70–99 (green)
-        drawRect(
-            color = ClinicalColors.GlucoseTarget.copy(alpha = 0.08f),
-            topLeft = Offset(0f, mgdlToY(99f)),
-            size = Size(w, mgdlToY(70f) - mgdlToY(99f)),
-        )
-        // Pre-diabetic 100–125 (yellow)
-        drawRect(
-            color = ClinicalColors.GlucosePreDiab.copy(alpha = 0.09f),
-            topLeft = Offset(0f, mgdlToY(125f)),
-            size = Size(w, mgdlToY(99f) - mgdlToY(125f)),
-        )
-        // Diabetic >= 126 (red tint above)
-        drawRect(
-            color = ClinicalColors.GlucoseDiabetic.copy(alpha = 0.07f),
-            topLeft = Offset(0f, 0f),
-            size = Size(w, mgdlToY(125f)),
-        )
+        drawRect(ClinicalColors.GlucoseTarget.copy(alpha = 0.08f),
+            Offset(0f, mgdlToY(99f)), Size(w, mgdlToY(70f) - mgdlToY(99f)))
+        drawRect(ClinicalColors.GlucosePreDiab.copy(alpha = 0.09f),
+            Offset(0f, mgdlToY(125f)), Size(w, mgdlToY(99f) - mgdlToY(125f)))
+        drawRect(ClinicalColors.GlucoseDiabetic.copy(alpha = 0.07f),
+            Offset(0f, 0f), Size(w, mgdlToY(125f)))
     }
 }
