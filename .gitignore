@@ -1,0 +1,24 @@
+# Android
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+google-services.json
+
+# Backend
+backend/node_modules/
+backend/dist/
+backend/.env
+backend/.env.prod
+
+# General
+.env
+*.log

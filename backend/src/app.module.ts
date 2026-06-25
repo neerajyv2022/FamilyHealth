@@ -1,0 +1,29 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from './auth/auth.module';
+import { SubjectsModule } from './subjects/subjects.module';
+import { BpModule } from './bp/bp.module';
+import { GlucoseModule } from './glucose/glucose.module';
+import { TrendsModule } from './trends/trends.module';
+import { initFirebase } from './config/firebase.config';
+
+initFirebase();
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      url: process.env.DATABASE_URL,
+      autoLoadEntities: true,
+      synchronize: false,
+    }),
+    AuthModule,
+    SubjectsModule,
+    BpModule,
+    GlucoseModule,
+    TrendsModule,
+  ],
+})
+export class AppModule {}
