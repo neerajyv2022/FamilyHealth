@@ -23,22 +23,44 @@ private val AppTypography = Typography(
     labelSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 16.sp),
 )
 
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF006D77),
+private val WarmLightColors = lightColorScheme(
+    primary = Color(0xFF7B61FF),
     onPrimary = Color.White,
-    secondary = Color(0xFF83C5BE),
-    background = Color(0xFFFAFAFA),
-    surface = Color.White,
-    error = Color(0xFFB00020),
+    primaryContainer = Color(0xFFEDE9FF),
+    onPrimaryContainer = Color(0xFF3D00E0),
+    secondary = Color(0xFFFF6B9D),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE4EE),
+    onSecondaryContainer = Color(0xFF8B0038),
+    tertiary = Color(0xFF00BCD4),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFE0F7FA),
+    onTertiaryContainer = Color(0xFF006064),
+    background = Color(0xFFFFF8F5),
+    onBackground = Color(0xFF1A1020),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF1A1020),
+    surfaceVariant = Color(0xFFF5F0FF),
+    onSurfaceVariant = Color(0xFF6B6578),
+    error = Color(0xFFE53E3E),
+    onError = Color.White,
 )
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF83C5BE),
-    onPrimary = Color(0xFF003B40),
-    secondary = Color(0xFF006D77),
-    background = Color(0xFF121212),
-    surface = Color(0xFF1E1E1E),
-    error = Color(0xFFCF6679),
+private val WarmDarkColors = darkColorScheme(
+    primary = Color(0xFFB8AAFF),
+    onPrimary = Color(0xFF2D00B3),
+    primaryContainer = Color(0xFF4A2FCC),
+    onPrimaryContainer = Color(0xFFEDE9FF),
+    secondary = Color(0xFFFFABC8),
+    onSecondary = Color(0xFF5C0026),
+    secondaryContainer = Color(0xFF880040),
+    onSecondaryContainer = Color(0xFFFFD9E4),
+    background = Color(0xFF12101A),
+    onBackground = Color(0xFFEAE5F0),
+    surface = Color(0xFF1E1A2E),
+    onSurface = Color(0xFFEAE5F0),
+    error = Color(0xFFFF6B6B),
+    onError = Color.White,
 )
 
 @Composable
@@ -46,6 +68,6 @@ fun FamilyHealthTheme(
     darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colors = if (darkTheme) DarkColors else LightColors
+    val colors = if (darkTheme) WarmDarkColors else WarmLightColors
     MaterialTheme(colorScheme = colors, typography = AppTypography, content = content)
 }

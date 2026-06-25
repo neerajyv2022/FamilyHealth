@@ -3,7 +3,7 @@ package com.familyhealth.ui.dashboard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,6 +31,23 @@ import java.util.*
 
 private val relTimeFmt = SimpleDateFormat("h:mm a", Locale.getDefault())
 
+private val avatarColors = listOf(
+    Color(0xFF7B61FF),
+    Color(0xFFFF6B9D),
+    Color(0xFF00BCD4),
+    Color(0xFFFFB347),
+    Color(0xFF6BCB77),
+)
+
+private fun greeting(): String {
+    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    return when {
+        hour < 12 -> "Good morning"
+        hour < 17 -> "Good afternoon"
+        else -> "Good evening"
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
@@ -47,24 +64,40 @@ fun DashboardScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Family Health", fontWeight = FontWeight.SemiBold) },
+                title = {
+                    Column {
+                        Text(
+                            greeting(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text("Family Health", fontWeight = FontWeight.Bold)
+                    }
+                },
                 actions = {
                     IconButton(onClick = onManageMembers) {
                         Icon(Icons.Default.Group, contentDescription = "Manage members")
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddSubject) {
-                Icon(Icons.Default.Add, contentDescription = "Add family member")
+            FloatingActionButton(
+                onClick = onAddSubject,
+                containerColor = MaterialTheme.colorScheme.primary,
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Add family member", tint = Color.White)
             }
         },
+        containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         when {
             state.loading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
             state.summaries.isEmpty() -> {
@@ -88,9 +121,10 @@ fun DashboardScreen(
                     modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
                     item { Spacer(Modifier.height(4.dp)) }
-                    items(state.summaries, key = { it.subject.id }) { summary ->
+                    itemsIndexed(state.summaries, key = { _, s -> s.subject.id }) { index, summary ->
                         SubjectSummaryCard(
                             summary = summary,
+                            avatarColor = avatarColors[index % avatarColors.size],
                             onLogBp = { onLogBp(summary.subject.id) },
                             onLogGlucose = { onLogGlucose(summary.subject.id) },
                             onViewTrends = { onViewTrends(summary.subject.id) },
@@ -107,6 +141,7 @@ fun DashboardScreen(
 @Composable
 private fun SubjectSummaryCard(
     summary: SubjectSummary,
+    avatarColor: Color,
     onLogBp: () -> Unit,
     onLogGlucose: () -> Unit,
     onViewTrends: () -> Unit,
@@ -116,15 +151,21 @@ private fun SubjectSummaryCard(
     Card(
         onClick = onTapCard,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(Modifier.padding(16.dp)) {
-            // Header row: avatar + name
+            // Header: avatar + name/relation
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SubjectAvatar(name = subject.name)
-                Spacer(Modifier.width(12.dp))
+                SubjectAvatar(name = subject.name, color = avatarColor)
+                Spacer(Modifier.width(14.dp))
                 Column {
-                    Text(subject.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        subject.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
                     subject.relation?.let {
                         Text(
                             it.replaceFirstChar { c -> c.uppercase() },
@@ -135,42 +176,49 @@ private fun SubjectSummaryCard(
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
-            HorizontalDivider()
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(14.dp))
 
-            // Latest readings row
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                LatestReadingChip(
-                    label = "BP",
+            // Reading tiles
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ReadingTile(
+                    label = "Blood Pressure",
                     value = summary.latestBp?.let { "${it.systolic}/${it.diastolic}" } ?: "—",
+                    unit = if (summary.latestBp != null) "mmHg" else null,
                     badge = summary.latestBp?.let { bpLabel(it.systolic) },
                     badgeColor = summary.latestBp?.let { bpColor(it.systolic) },
                     time = summary.latestBp?.ts,
+                    tintColor = avatarColor,
                     modifier = Modifier.weight(1f),
                 )
-                LatestReadingChip(
+                ReadingTile(
                     label = "Glucose",
-                    value = summary.latestGlucose?.let { "${it.valueMgdl.toInt()} mg/dL" } ?: "—",
+                    value = summary.latestGlucose?.let { "${it.valueMgdl.toInt()}" } ?: "—",
+                    unit = if (summary.latestGlucose != null) "mg/dL" else null,
                     badge = summary.latestGlucose?.let { glucoseLabel(it.valueMgdl) },
                     badgeColor = summary.latestGlucose?.let { glucoseColor(it.valueMgdl) },
                     time = summary.latestGlucose?.ts,
+                    tintColor = avatarColor,
                     modifier = Modifier.weight(1f),
                 )
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
 
-            // Action buttons
+            // Action buttons — tinted with the member's avatar color
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onLogBp, modifier = Modifier.weight(1f)) {
-                    Text("Log BP", style = MaterialTheme.typography.labelSmall)
-                }
-                OutlinedButton(onClick = onLogGlucose, modifier = Modifier.weight(1f)) {
-                    Text("Glucose", style = MaterialTheme.typography.labelSmall)
-                }
-                OutlinedButton(onClick = onViewTrends, modifier = Modifier.weight(1f)) {
-                    Text("Trends", style = MaterialTheme.typography.labelSmall)
+                listOf("Log BP" to onLogBp, "Glucose" to onLogGlucose, "Trends" to onViewTrends).forEach { (label, action) ->
+                    FilledTonalButton(
+                        onClick = action,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = avatarColor.copy(alpha = 0.12f),
+                            contentColor = avatarColor,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    ) {
+                        Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         }
@@ -178,50 +226,76 @@ private fun SubjectSummaryCard(
 }
 
 @Composable
-private fun SubjectAvatar(name: String) {
+private fun SubjectAvatar(name: String, color: Color) {
     val initials = name.split(" ")
         .filter { it.isNotBlank() }
         .take(2)
         .joinToString("") { it.first().uppercase() }
     Box(
         modifier = Modifier
-            .size(44.dp)
-            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+            .size(52.dp)
+            .background(color, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             initials,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.White,
             fontWeight = FontWeight.Bold,
         )
     }
 }
 
 @Composable
-private fun LatestReadingChip(
+private fun ReadingTile(
     label: String,
     value: String,
+    unit: String?,
     badge: String?,
     badgeColor: Color?,
     time: Long?,
+    tintColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(2.dp))
-        Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        if (badge != null && badgeColor != null) {
-            Spacer(Modifier.height(4.dp))
-            ClinicalBadge(label = badge, color = badgeColor)
-        }
-        time?.let {
-            Spacer(Modifier.height(2.dp))
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = tintColor.copy(alpha = 0.07f),
+    ) {
+        Column(modifier = Modifier.padding(10.dp)) {
             Text(
-                relTimeFmt.format(Date(it)),
+                label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    value,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (unit != null) {
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        unit,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (badge != null && badgeColor != null) {
+                Spacer(Modifier.height(4.dp))
+                ClinicalBadge(label = badge, color = badgeColor)
+            }
+            time?.let {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    relTimeFmt.format(Date(it)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

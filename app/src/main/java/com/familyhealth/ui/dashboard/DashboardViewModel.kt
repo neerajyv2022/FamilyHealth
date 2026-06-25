@@ -9,8 +9,8 @@ import com.familyhealth.data.local.entity.GlucoseReadingEntity
 import com.familyhealth.data.repository.SubjectRepository
 import com.familyhealth.domain.model.Subject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class SubjectSummary(
@@ -35,31 +35,30 @@ class DashboardViewModel @Inject constructor(
     val state = _state.asStateFlow()
 
     init {
-        viewModelScope.launch {
-            subjectRepo.observeAll().collect { subjects ->
-                val summaries = subjects.map { subject ->
-                    SubjectSummary(
-                        subject = subject,
-                        latestBp = bpDao.getLatestForSubject(subject.id),
-                        latestGlucose = glucoseDao.getLatestForSubject(subject.id),
-                    )
-                }
-                _state.update { it.copy(summaries = summaries, loading = false) }
-            }
-        }
+        observeSummaries()
     }
 
-    fun refresh() {
-        viewModelScope.launch {
-            val subjects = subjectRepo.observeAll().first()
-            val summaries = subjects.map { subject ->
-                SubjectSummary(
-                    subject = subject,
-                    latestBp = bpDao.getLatestForSubject(subject.id),
-                    latestGlucose = glucoseDao.getLatestForSubject(subject.id),
-                )
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeSummaries() {
+        subjectRepo.observeAll()
+            .flatMapLatest { subjects ->
+                if (subjects.isEmpty()) {
+                    flowOf(DashboardUiState(summaries = emptyList(), loading = false))
+                } else {
+                    val summaryFlows = subjects.map { subject ->
+                        combine(
+                            bpDao.observeForSubject(subject.id).map { it.firstOrNull() },
+                            glucoseDao.observeForSubject(subject.id).map { it.firstOrNull() },
+                        ) { latestBp, latestGlucose ->
+                            SubjectSummary(subject, latestBp, latestGlucose)
+                        }
+                    }
+                    combine(*summaryFlows.toTypedArray()) { array ->
+                        DashboardUiState(summaries = array.toList(), loading = false)
+                    }
+                }
             }
-            _state.update { it.copy(summaries = summaries, loading = false) }
-        }
+            .onEach { _state.value = it }
+            .launchIn(viewModelScope)
     }
 }

@@ -141,10 +141,13 @@ fun FamilyHealthNavHost() {
                 navArgument("subjectName") { type = NavType.StringType },
             ),
         ) { back ->
+            val subjectId = back.arguments!!.getString("subjectId")!!
             ReadingHistoryScreen(
-                subjectId = back.arguments!!.getString("subjectId")!!,
+                subjectId = subjectId,
                 subjectName = back.arguments!!.getString("subjectName")!!.decode(),
                 onBack = { nav.popBackStack() },
+                onLogBp = { nav.navigate(Screen.BpEntry.withSubject(subjectId)) },
+                onLogGlucose = { nav.navigate(Screen.GlucoseEntry.withSubject(subjectId)) },
             )
         }
     }
