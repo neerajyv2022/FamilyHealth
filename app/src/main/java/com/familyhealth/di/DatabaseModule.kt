@@ -25,7 +25,7 @@ object DatabaseModule {
             .addMigrations()
 
         if (BuildConfig.DEBUG) {
-            builder.fallbackToDestructiveMigration(dropAllTables = true)
+            builder.fallbackToDestructiveMigration()
         }
 
         return builder.build()

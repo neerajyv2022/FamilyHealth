@@ -62,9 +62,10 @@ android {
         buildConfig = true
     }
 
-    room {
-        schemaDirectory("$projectDir/schemas")
-    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
@@ -119,6 +120,10 @@ dependencies {
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
+
+    // Material Components (for XML themes)
+    implementation(libs.material)
+    implementation(libs.compose.material.icons.extended)
 
     // Coroutines
     implementation(libs.coroutines.android)
