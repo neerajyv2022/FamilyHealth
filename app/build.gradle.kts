@@ -15,6 +15,8 @@ val localProps = Properties().also { props ->
     }
 }
 
+val storeFilePath: String? = localProps.getProperty("STORE_FILE")
+
 android {
     namespace = "com.familyhealth"
     compileSdk = 35
@@ -31,8 +33,19 @@ android {
         buildConfigField(
             "String",
             "API_BASE_URL",
-            "\"${localProps.getProperty("API_BASE_URL", "https://api.familyhealth.app/")}\""
+            "\"${localProps.getProperty("API_BASE_URL", "http://10.0.2.2:3000/")}\""
         )
+    }
+
+    if (storeFilePath != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(storeFilePath)
+                storePassword = localProps.getProperty("STORE_PASSWORD")
+                keyAlias = localProps.getProperty("KEY_ALIAS")
+                keyPassword = localProps.getProperty("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -45,6 +58,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (storeFilePath != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
