@@ -1,6 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateGlucoseReadings1000000005 implements MigrationInterface {
+export class CreateGlucoseReadings1000000005000 implements MigrationInterface {
   async up(qr: QueryRunner): Promise<void> {
     await qr.query(`
       CREATE TABLE IF NOT EXISTS glucose_readings (
@@ -13,7 +13,7 @@ export class CreateGlucoseReadings1000000005 implements MigrationInterface {
         source              TEXT        NOT NULL DEFAULT 'manual',
         photo_url           TEXT,
         note                TEXT,
-        sync_id             UUID        UNIQUE,
+        sync_id             UUID,
         CONSTRAINT chk_meal_context CHECK (
           meal_context IN ('fasting','pre_meal','post_meal','random','bedtime')
         )
@@ -31,6 +31,12 @@ export class CreateGlucoseReadings1000000005 implements MigrationInterface {
     await qr.query(`
       CREATE INDEX IF NOT EXISTS idx_glucose_subject_ts
         ON glucose_readings(subject_id, ts DESC)
+    `);
+
+    // TimescaleDB requires unique indexes to include the partition column
+    await qr.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_glucose_sync_id
+        ON glucose_readings(sync_id, ts) WHERE sync_id IS NOT NULL
     `);
 
     // Continuous aggregate: daily glucose stats per subject per meal_context
@@ -57,6 +63,15 @@ export class CreateGlucoseReadings1000000005 implements MigrationInterface {
         end_offset        => INTERVAL '1 hour',
         schedule_interval => INTERVAL '1 hour',
         if_not_exists     => TRUE
+      )
+    `);
+
+    // Enable columnstore compression (required by TimescaleDB 3.x before add_compression_policy)
+    await qr.query(`
+      ALTER TABLE glucose_readings SET (
+        timescaledb.compress,
+        timescaledb.compress_segmentby = 'subject_id',
+        timescaledb.compress_orderby = 'ts DESC'
       )
     `);
 

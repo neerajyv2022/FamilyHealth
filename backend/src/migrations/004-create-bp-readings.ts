@@ -1,6 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateBpReadings1000000004 implements MigrationInterface {
+export class CreateBpReadings1000000004000 implements MigrationInterface {
   async up(qr: QueryRunner): Promise<void> {
     // Base table — TimescaleDB requires ts in the PRIMARY KEY for hypertables
     await qr.query(`
@@ -17,7 +17,7 @@ export class CreateBpReadings1000000004 implements MigrationInterface {
         source              TEXT        NOT NULL DEFAULT 'manual',
         photo_url           TEXT,
         note                TEXT,
-        sync_id             UUID        UNIQUE
+        sync_id             UUID
       )
     `);
 
@@ -33,6 +33,12 @@ export class CreateBpReadings1000000004 implements MigrationInterface {
     await qr.query(`
       CREATE INDEX IF NOT EXISTS idx_bp_subject_ts
         ON bp_readings(subject_id, ts DESC)
+    `);
+
+    // TimescaleDB requires unique indexes to include the partition column
+    await qr.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_bp_sync_id
+        ON bp_readings(sync_id, ts) WHERE sync_id IS NOT NULL
     `);
 
     // Continuous aggregate: daily BP stats per subject
@@ -63,6 +69,15 @@ export class CreateBpReadings1000000004 implements MigrationInterface {
         end_offset     => INTERVAL '1 hour',
         schedule_interval => INTERVAL '1 hour',
         if_not_exists  => TRUE
+      )
+    `);
+
+    // Enable columnstore compression (required by TimescaleDB 3.x before add_compression_policy)
+    await qr.query(`
+      ALTER TABLE bp_readings SET (
+        timescaledb.compress,
+        timescaledb.compress_segmentby = 'subject_id',
+        timescaledb.compress_orderby = 'ts DESC'
       )
     `);
 

@@ -1,6 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateMetrics1000000006 implements MigrationInterface {
+export class CreateMetrics1000000006000 implements MigrationInterface {
   async up(qr: QueryRunner): Promise<void> {
     // Generic firehose for Health Connect P1 data (steps, HR, sleep, SpO2, weight, etc.)
     // BP and glucose get typed tables; everything else lands here.

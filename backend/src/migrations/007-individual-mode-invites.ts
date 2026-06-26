@@ -1,6 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class IndividualModeInvites1700000007 implements MigrationInterface {
+export class IndividualModeInvites1700000007000 implements MigrationInterface {
   async up(qr: QueryRunner): Promise<void> {
     await qr.query(`
       ALTER TABLE households

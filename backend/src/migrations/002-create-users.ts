@@ -1,6 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateUsers1000000002 implements MigrationInterface {
+export class CreateUsers1000000002000 implements MigrationInterface {
   async up(qr: QueryRunner): Promise<void> {
     await qr.query(`
       CREATE TABLE IF NOT EXISTS users (
