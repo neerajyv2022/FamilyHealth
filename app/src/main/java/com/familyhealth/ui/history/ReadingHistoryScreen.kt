@@ -9,18 +9,28 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MonitorHeart
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.familyhealth.data.local.entity.BpReadingEntity
+import com.familyhealth.data.local.entity.GlucoseReadingEntity
 import com.familyhealth.ui.common.BpReadingCard
 import com.familyhealth.ui.common.EmptyState
 import com.familyhealth.ui.common.GlucoseReadingCard
 import com.familyhealth.ui.theme.ClinicalColors
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private val dateGroupFmt = SimpleDateFormat("EEEE, MMM d", Locale.getDefault())
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,33 +118,21 @@ fun ReadingHistoryScreen(
                 0 -> {
                     if (state.bpReadings.isEmpty()) {
                         EmptyState(
+                            icon = Icons.Default.MonitorHeart,
                             message = "No blood pressure readings yet.\nTap + Add BP to log one.",
                         )
                     } else {
-                        LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
-                        ) {
-                            items(state.bpReadings, key = { it.id }) { reading ->
-                                BpReadingCard(reading = reading)
-                            }
-                        }
+                        BpDateGroupedList(readings = state.bpReadings)
                     }
                 }
                 1 -> {
                     if (state.glucoseReadings.isEmpty()) {
                         EmptyState(
+                            icon = Icons.Default.WaterDrop,
                             message = "No glucose readings yet.\nTap + Add Glucose to log one.",
                         )
                     } else {
-                        LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
-                        ) {
-                            items(state.glucoseReadings, key = { it.id }) { reading ->
-                                GlucoseReadingCard(reading = reading)
-                            }
-                        }
+                        GlucoseDateGroupedList(readings = state.glucoseReadings)
                     }
                 }
             }
@@ -145,6 +143,73 @@ fun ReadingHistoryScreen(
         ModalBottomSheet(onDismissRequest = { showReferences = false }) {
             ClinicalReferencesSheet()
         }
+    }
+}
+
+@Composable
+private fun BpDateGroupedList(readings: List<BpReadingEntity>) {
+    val grouped = remember(readings) {
+        readings.groupBy { dateGroupFmt.format(Date(it.ts)) }
+    }
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+    ) {
+        grouped.forEach { (date, dayReadings) ->
+            item(key = "header-bp-$date") {
+                DateGroupHeader(date = date, count = dayReadings.size)
+            }
+            dayReadings.forEach { reading ->
+                item(key = reading.id) {
+                    BpReadingCard(reading = reading)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlucoseDateGroupedList(readings: List<GlucoseReadingEntity>) {
+    val grouped = remember(readings) {
+        readings.groupBy { dateGroupFmt.format(Date(it.ts)) }
+    }
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+    ) {
+        grouped.forEach { (date, dayReadings) ->
+            item(key = "header-gl-$date") {
+                DateGroupHeader(date = date, count = dayReadings.size)
+            }
+            dayReadings.forEach { reading ->
+                item(key = reading.id) {
+                    GlucoseReadingCard(reading = reading)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DateGroupHeader(date: String, count: Int) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = date,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = "$count reading${if (count != 1) "s" else ""}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
