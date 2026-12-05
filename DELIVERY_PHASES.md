@@ -37,9 +37,9 @@ Nobody marks their own work complete.
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| D-01 | Codebase architecture audit | Architect | Owner | backlog | Review MVVM, Room, Hilt, Retrofit, sync |
-| D-02 | Write ARCHITECTURE.md | Architect | Owner | backlog | System diagram, module graph, data flow, tech debt |
-| D-03 | Dependency vulnerability scan | Architect | Owner | backlog | Outdated libs, CVEs, version conflicts |
+| D-01 | Codebase architecture audit | Architect | Owner | review | Completed 2026-12-05; findings in ARCHITECTURE.md §6-7 |
+| D-02 | Write ARCHITECTURE.md | Architect | Owner | review | Completed 2026-12-05; system diagram, module graph, data flow, tech debt |
+| D-03 | Dependency vulnerability scan | Architect | Owner | review | Completed 2026-12-05; 2 critical (TD-01, TD-02), 4 medium, 4 minor in ARCHITECTURE.md |
 | D-04 | Free-tier cloud research | Cloud SRE | Owner | backlog | DB, compute, auth — no credit card |
 | D-05 | Write INFRA_PLAN.md | Cloud SRE | Owner | backlog | Chosen providers, reasoning, estimated limits |
 | D-06 | Firebase prod config audit | Cloud SRE | Owner | backlog | SHA-1, auth providers, security rules |
