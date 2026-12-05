@@ -7,6 +7,7 @@ Read these files in this exact order before doing anything:
 3. **comms-log/<today's date>.md** — read today's log for context on what other agents have done
 4. **DELIVERY_PHASES.md** — the current sprint, YOUR assigned tickets, and ticket states
 5. **HEALTH_UI_GUIDELINES.md** — (UI/UX agent only) clinical design reference
+6. **CHIEF_OF_STAFF.md** — (Chief of Staff only) full operating manual, current state, lessons learned
 
 ## Workflow
 All work follows this sequence:
