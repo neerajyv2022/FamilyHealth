@@ -1,9 +1,10 @@
 package com.familyhealth.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "subjects")
+@Entity(tableName = "subjects", indices = [Index(value = ["syncStatus"])])
 data class SubjectEntity(
     @PrimaryKey val id: String,
     val householdId: String,
