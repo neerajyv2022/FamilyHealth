@@ -61,7 +61,7 @@ export class InvitesService {
 
     return {
       householdName: invite.household.name,
-      inviterName: invite.inviter.firebaseUid,
+      inviterName: invite.inviter.displayName,
       expiresAt: invite.expiresAt,
     };
   }
