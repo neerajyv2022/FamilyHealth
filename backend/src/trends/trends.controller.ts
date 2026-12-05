@@ -1,7 +1,9 @@
 import {
   Controller,
+  DefaultValuePipe,
   Get,
   Param,
+  ParseEnumPipe,
   ParseUUIDPipe,
   Query,
   UseGuards,
@@ -19,7 +21,8 @@ export class TrendsController {
   getBpTrend(
     @Param('subjectId', ParseUUIDPipe) subjectId: string,
     @HouseholdId() householdId: string,
-    @Query('range') range: TrendRange = 'month',
+    @Query('range', new DefaultValuePipe(TrendRange.Month), new ParseEnumPipe(TrendRange))
+    range: TrendRange,
   ) {
     return this.service.getBpTrend(subjectId, householdId, range);
   }
@@ -28,7 +31,8 @@ export class TrendsController {
   getGlucoseTrend(
     @Param('subjectId', ParseUUIDPipe) subjectId: string,
     @HouseholdId() householdId: string,
-    @Query('range') range: TrendRange = 'month',
+    @Query('range', new DefaultValuePipe(TrendRange.Month), new ParseEnumPipe(TrendRange))
+    range: TrendRange,
   ) {
     return this.service.getGlucoseTrend(subjectId, householdId, range);
   }
