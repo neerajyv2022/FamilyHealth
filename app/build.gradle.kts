@@ -30,11 +30,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField(
-            "String",
-            "API_BASE_URL",
-            "\"${localProps.getProperty("API_BASE_URL", "http://10.0.2.2:3000/")}\""
-        )
     }
 
     if (storeFilePath != null) {
@@ -51,9 +46,11 @@ android {
     buildTypes {
         debug {
             isDebuggable = true
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000/\"")
         }
         release {
             isMinifyEnabled = true
+            buildConfigField("String", "API_BASE_URL", "\"https://familyhealth-api.up.railway.app/\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
