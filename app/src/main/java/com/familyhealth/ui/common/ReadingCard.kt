@@ -22,7 +22,7 @@ private val timeFmt = SimpleDateFormat("MMM d, h:mm a", Locale.getDefault())
 
 @Composable
 fun BpReadingCard(reading: BpReadingEntity, modifier: Modifier = Modifier) {
-    val bandColor = bpColor(reading.systolic)
+    val bandColor = bpColor(reading.systolic, reading.diastolic)
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
@@ -49,7 +49,7 @@ fun BpReadingCard(reading: BpReadingEntity, modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.titleLarge,
                     )
                     ClinicalBadge(
-                        label = bpLabel(reading.systolic),
+                        label = bpLabel(reading.systolic, reading.diastolic),
                         color = bandColor,
                     )
                 }

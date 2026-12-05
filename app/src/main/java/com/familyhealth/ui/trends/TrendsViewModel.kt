@@ -33,6 +33,7 @@ data class TrendsUiState(
     val range: String = "week",
     val bpPoints: List<BpTrendUiPoint> = emptyList(),
     val glucosePoints: List<GlucoseTrendUiPoint> = emptyList(),
+    val windowDates: List<String> = emptyList(),
     val loading: Boolean = false,
     val error: String? = null,
 )
@@ -53,12 +54,13 @@ class TrendsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val cutoff = cutoffMillis(range)
+                val windowDates = generateWindowDates(range)
 
                 val bpPoints = bpDao.observeForSubject(subjectId).first()
                     .filter { it.ts >= cutoff }
                     .groupBy { dayFmt.format(Date(it.ts)) }
                     .entries
-                    .sortedBy { it.key }
+                    .sortedBy { windowDates.indexOf(it.key) }
                     .map { (day, readings) ->
                         BpTrendUiPoint(
                             bucket = day,
@@ -74,7 +76,7 @@ class TrendsViewModel @Inject constructor(
                     .filter { it.ts >= cutoff }
                     .groupBy { dayFmt.format(Date(it.ts)) to it.mealContext }
                     .entries
-                    .sortedBy { it.key.first }
+                    .sortedBy { windowDates.indexOf(it.key.first) }
                     .map { (key, readings) ->
                         GlucoseTrendUiPoint(
                             bucket = key.first,
@@ -85,11 +87,36 @@ class TrendsViewModel @Inject constructor(
                     }
 
                 _state.update {
-                    it.copy(loading = false, bpPoints = bpPoints, glucosePoints = glucosePoints)
+                    it.copy(
+                        loading = false,
+                        bpPoints = bpPoints,
+                        glucosePoints = glucosePoints,
+                        windowDates = windowDates,
+                    )
                 }
             } catch (e: Exception) {
                 _state.update { it.copy(loading = false, error = e.message) }
             }
+        }
+    }
+
+    private fun rangeDays(range: String) = when (range) {
+        "week" -> 7; "month" -> 30; "quarter" -> 90; "year" -> 365; else -> 7
+    }
+
+    private fun generateWindowDates(range: String): List<String> {
+        val days = rangeDays(range)
+        val cal = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            add(Calendar.DAY_OF_YEAR, -(days - 1))
+        }
+        return (0 until days).map {
+            val label = dayFmt.format(cal.time)
+            cal.add(Calendar.DAY_OF_YEAR, 1)
+            label
         }
     }
 

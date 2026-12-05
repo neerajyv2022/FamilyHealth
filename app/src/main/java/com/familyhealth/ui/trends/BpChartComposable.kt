@@ -24,6 +24,7 @@ private val DiastolicColor = Color(0xFF7B61FF)
 @Composable
 fun BpChartComposable(
     points: List<BpTrendUiPoint>,
+    windowDates: List<String>,
     modifier: Modifier = Modifier,
 ) {
     if (points.isEmpty()) return
@@ -71,7 +72,7 @@ fun BpChartComposable(
             val maxY = (allValues.maxOrNull() ?: 140.0) + 8.0
 
             Canvas(Modifier.fillMaxSize()) {
-                val n = points.size
+                val n = windowDates.size
                 val padH = with(density) { 24.dp.toPx() }
                 val padTop = with(density) { 20.dp.toPx() }
                 val padBot = with(density) { 12.dp.toPx() }
@@ -83,25 +84,28 @@ fun BpChartComposable(
                 val stroke = with(density) { 2.dp.toPx() }
                 val labelGap = with(density) { 3.dp.toPx() }
 
-                fun xOf(i: Int) = if (n == 1) size.width / 2f
-                    else padH + i.toFloat() / (n - 1) * chartW
+                fun xOf(pt: BpTrendUiPoint): Float {
+                    val idx = windowDates.indexOf(pt.bucket)
+                    return if (n <= 1) size.width / 2f
+                    else padH + idx.toFloat() / (n - 1) * chartW
+                }
                 fun yOf(v: Double) = padTop + chartH * (1f - ((v - minY) / range).toFloat())
 
                 // Lines
-                if (n > 1) {
-                    for (i in 0 until n - 1) {
+                if (points.size > 1) {
+                    for (i in 0 until points.size - 1) {
                         drawLine(SystolicColor.copy(alpha = 0.85f),
-                            Offset(xOf(i), yOf(points[i].avgSystolic)),
-                            Offset(xOf(i + 1), yOf(points[i + 1].avgSystolic)), stroke)
+                            Offset(xOf(points[i]), yOf(points[i].avgSystolic)),
+                            Offset(xOf(points[i + 1]), yOf(points[i + 1].avgSystolic)), stroke)
                         drawLine(DiastolicColor.copy(alpha = 0.85f),
-                            Offset(xOf(i), yOf(points[i].avgDiastolic)),
-                            Offset(xOf(i + 1), yOf(points[i + 1].avgDiastolic)), stroke)
+                            Offset(xOf(points[i]), yOf(points[i].avgDiastolic)),
+                            Offset(xOf(points[i + 1]), yOf(points[i + 1].avgDiastolic)), stroke)
                     }
                 }
 
                 // Dots + value labels
-                points.forEachIndexed { i, pt ->
-                    val x = xOf(i)
+                points.forEach { pt ->
+                    val x = xOf(pt)
                     val ys = yOf(pt.avgSystolic)
                     val yd = yOf(pt.avgDiastolic)
 
@@ -126,16 +130,17 @@ fun BpChartComposable(
             }
         }
 
-        // X-axis date labels
+        // X-axis date labels — always show the full window span
         Spacer(Modifier.height(4.dp))
-        when (points.size) {
-            1 -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                XLabel(points[0].bucket)
+        when {
+            windowDates.isEmpty() -> Unit
+            windowDates.size == 1 -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                XLabel(windowDates[0])
             }
             else -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                XLabel(points.first().bucket)
-                if (points.size >= 5) XLabel(points[points.size / 2].bucket)
-                XLabel(points.last().bucket)
+                XLabel(windowDates.first())
+                if (windowDates.size >= 5) XLabel(windowDates[windowDates.size / 2])
+                XLabel(windowDates.last())
             }
         }
     }

@@ -43,7 +43,7 @@ class GlucoseRepository @Inject constructor(
         dao.insert(entity)
         workManager.enqueueUniqueWork(
             SyncWorker.WORK_NAME,
-            ExistingWorkPolicy.KEEP,
+            ExistingWorkPolicy.REPLACE,
             SyncWorker.buildRequest(),
         )
         return entity.toDomain()

@@ -15,9 +15,9 @@ import com.familyhealth.data.local.entity.SyncStatus
 @Composable
 fun SyncStatusBadge(syncStatus: SyncStatus, modifier: Modifier = Modifier) {
     val (label, color) = when (syncStatus) {
-        SyncStatus.PENDING -> "Syncing…" to MaterialTheme.colorScheme.primary
-        SyncStatus.FAILED  -> "Sync failed" to MaterialTheme.colorScheme.error
+        SyncStatus.PENDING -> return  // transient; show nothing until we know it failed
         SyncStatus.SYNCED  -> return
+        SyncStatus.FAILED  -> "Sync failed" to MaterialTheme.colorScheme.error
     }
     Text(
         text = label,

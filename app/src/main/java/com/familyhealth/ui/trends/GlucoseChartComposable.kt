@@ -40,6 +40,7 @@ private val mealContextLabels = mapOf(
 @Composable
 fun GlucoseChartComposable(
     points: List<GlucoseTrendUiPoint>,
+    windowDates: List<String>,
     modifier: Modifier = Modifier,
 ) {
     if (points.isEmpty()) return
@@ -49,10 +50,6 @@ fun GlucoseChartComposable(
 
     val filteredPoints = remember(points, visibleContexts) {
         points.filter { it.mealContext in visibleContexts }
-    }
-
-    val allDates = remember(filteredPoints) {
-        filteredPoints.map { it.bucket }.distinct().sorted()
     }
 
     val density = LocalDensity.current
@@ -99,7 +96,7 @@ fun GlucoseChartComposable(
                 val maxY = (allValues.maxOrNull() ?: 200.0) + 10.0
 
                 Canvas(Modifier.fillMaxSize()) {
-                    val n = allDates.size
+                    val n = windowDates.size
                     if (n == 0) return@Canvas
 
                     val padH   = with(density) { 24.dp.toPx() }
@@ -114,8 +111,8 @@ fun GlucoseChartComposable(
                     val labelGap = with(density) { 3.dp.toPx() }
 
                     fun xOfDate(date: String): Float {
-                        val idx = allDates.indexOf(date)
-                        return if (n == 1) size.width / 2f
+                        val idx = windowDates.indexOf(date)
+                        return if (n <= 1) size.width / 2f
                         else padH + idx.toFloat() / (n - 1) * chartW
                     }
                     fun yOf(v: Double): Float =
@@ -159,22 +156,22 @@ fun GlucoseChartComposable(
             }
         }
 
-        // X-axis date labels
+        // X-axis date labels — always show the full window span
         Spacer(Modifier.height(4.dp))
-        when (allDates.size) {
-            0 -> Unit
-            1 -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(allDates[0], style = MaterialTheme.typography.labelSmall,
+        when {
+            windowDates.isEmpty() -> Unit
+            windowDates.size == 1 -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(windowDates[0], style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(allDates.first(), style = MaterialTheme.typography.labelSmall,
+                Text(windowDates.first(), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (allDates.size >= 5) {
-                    Text(allDates[allDates.size / 2], style = MaterialTheme.typography.labelSmall,
+                if (windowDates.size >= 5) {
+                    Text(windowDates[windowDates.size / 2], style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(allDates.last(), style = MaterialTheme.typography.labelSmall,
+                Text(windowDates.last(), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -207,11 +204,11 @@ private fun GlucoseBandOverlay(modifier: Modifier = Modifier) {
             val lo = 40f; val hi = 300f
             return h * (1f - (mgdl - lo) / (hi - lo))
         }
-        drawRect(ClinicalColors.GlucoseTarget.copy(alpha = 0.08f),
+        drawRect(ClinicalColors.GlucoseNormal.copy(alpha = 0.08f),
             Offset(0f, mgdlToY(99f)), Size(w, mgdlToY(70f) - mgdlToY(99f)))
-        drawRect(ClinicalColors.GlucosePreDiab.copy(alpha = 0.09f),
+        drawRect(ClinicalColors.GlucoseElevated.copy(alpha = 0.09f),
             Offset(0f, mgdlToY(125f)), Size(w, mgdlToY(99f) - mgdlToY(125f)))
-        drawRect(ClinicalColors.GlucoseDiabetic.copy(alpha = 0.07f),
+        drawRect(ClinicalColors.GlucoseHigh.copy(alpha = 0.07f),
             Offset(0f, 0f), Size(w, mgdlToY(125f)))
     }
 }

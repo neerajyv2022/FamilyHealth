@@ -75,6 +75,7 @@ fun TrendsScreen(
             } else {
                 BpChartComposable(
                     points = state.bpPoints,
+                    windowDates = state.windowDates,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -88,6 +89,7 @@ fun TrendsScreen(
             } else {
                 GlucoseChartComposable(
                     points = state.glucosePoints,
+                    windowDates = state.windowDates,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
