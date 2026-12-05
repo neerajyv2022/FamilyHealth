@@ -3,6 +3,7 @@ package com.familyhealth.ui.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.familyhealth.data.remote.api.FamilyHealthApi
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,8 +58,16 @@ class LoginViewModel @Inject constructor(
                 // Firebase account created — navigate to OnboardingScreen to collect name + mode
                 _state.update { it.copy(loading = false, needsOnboarding = true) }
             } catch (e: Exception) {
-                _state.update { it.copy(loading = false, error = e.message) }
+                _state.update { it.copy(loading = false, error = registrationErrorMessage(e)) }
             }
         }
+    }
+
+    private fun registrationErrorMessage(error: Exception): String = when ((error as? FirebaseAuthException)?.errorCode) {
+        "ERROR_INVALID_EMAIL" -> "Enter a valid email address."
+        "ERROR_WEAK_PASSWORD" -> "Choose a stronger password (at least 6 characters)."
+        "ERROR_EMAIL_ALREADY_IN_USE" -> "An account already exists for this email. Sign in instead."
+        "ERROR_NETWORK_REQUEST_FAILED" -> "Couldn't connect. Check your internet connection and try again."
+        else -> "We couldn't create your account right now. Please try again later."
     }
 }
