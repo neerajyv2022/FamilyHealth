@@ -5,10 +5,11 @@ Every agent in this project MUST follow these rules.
 ## Sprint Rules
 
 ### Scope
-- You are assigned SPECIFIC deliverables for the current sprint (see DELIVERY_PHASES.md)
-- Work ONLY on your assigned deliverables for the current phase
-- Do NOT start Phase 2 work until Phase 1 is marked complete
-- Do NOT touch files outside your scope (UI agent: app/ui/ only, Backend agent: backend/ only)
+- You are assigned SPECIFIC tickets for the current sprint (see DELIVERY_PHASES.md)
+- Work ONLY on tickets assigned to you in the current sprint
+- Do NOT start build work if the current sprint is DISCOVERY (unless you are Architect or SRE)
+- Do NOT touch files outside your scope (see file ownership table below)
+- Do NOT mark your own ticket as done — a validator must approve it first
 
 ### When to Stop
 You MUST stop and report when ANY of these is true:

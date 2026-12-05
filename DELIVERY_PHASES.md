@@ -1,69 +1,66 @@
-# FamilyHealth — Phased Delivery Plan
+# FamilyHealth — Delivery Backlog
 
-## Phase 1: Core Polish (MVP Ready)
-**Goal:** App works end-to-end with polished UI, tested backend, and basic compliance docs.
-**Target:** 2-3 days
+## Current Sprint: DISCOVERY
+**Goal:** Architect + SRE audit the codebase and infra. Produce a justified backlog.
+**Agents active:** Architect, Cloud SRE
+**All other agents:** WAIT until discovery is approved by Owner.
 
-| # | Deliverable | Owner | Status | Notes |
-|---|------------|-------|--------|-------|
-| 1.1 | Dashboard screen polished | UI/UX | pending | |
-| 1.2 | Trends screen with working charts | UI/UX | pending | |
-| 1.3 | History screen polished | UI/UX | pending | |
-| 1.4 | ClinicalColors theme finalized | UI/UX | pending | |
-| 1.5 | ReadingCard + SyncStatusBadge refined | UI/UX | pending | |
-| 1.6 | Push notification setup (WorkManager) | Android Dev | pending | |
-| 1.7 | CSV/PDF export for readings | Android Dev | pending | |
-| 1.8 | Offline-first sync reliability | Android Dev | pending | |
-| 1.9 | Backend unit tests (>60% coverage) | Backend | pending | |
-| 1.10 | Backend e2e tests for all endpoints | Backend | pending | |
-| 1.11 | Firebase auth guard hardened | Backend | pending | |
-| 1.12 | Architecture review + ARCHITECTURE.md | Architect | pending | |
-| 1.13 | Dependency audit (outdated/vulnerable) | Architect | pending | |
-| 1.14 | Privacy Policy draft | Release | pending | |
-| 1.15 | Medical disclaimer | Release | pending | |
+## Workflow
+```
+Discovery → Design/Plan → Build → Validate → Done
+```
+- Architect + SRE produce BACKLOG.md and INFRA_PLAN.md
+- Owner approves backlog (this becomes the real ticket list)
+- Build agents pick tickets from approved backlog
+- A different agent validates each ticket (see cross-validation matrix)
+- Chief of Staff marks tickets done or rejected
 
-**Phase 1 Gate:** App builds clean, all tests pass, privacy policy exists, architecture doc approved.
+## Cross-Validation Matrix
+| Who Codes | Who Validates |
+|-----------|--------------|
+| UI/UX | Architect reviews code, QE tests (Owner runs emulator) |
+| Android Dev | Architect reviews code, QE tests (Owner runs emulator) |
+| Backend | Cloud SRE validates deploy, Architect reviews code |
+| Cloud SRE | Backend verifies it works |
+| Release | Architect reviews compliance docs |
 
-## Phase 2: Production Ready
-**Goal:** Backend deployed, app signed, Play Store listing ready.
-**Target:** 1-2 days after Phase 1
+Nobody marks their own work complete.
 
-| # | Deliverable | Owner | Status | Notes |
-|---|------------|-------|--------|-------|
-| 2.1 | Free-tier cloud DB provisioned (Supabase/Neon/Railway) | Cloud SRE | pending | |
-| 2.2 | Free-tier compute provisioned (Render/Railway/Fly.io) | Cloud SRE | pending | |
-| 2.3 | Firebase Auth production config | Cloud SRE | pending | |
-| 2.4 | Backend deployed to free-tier cloud | Cloud SRE | pending | |
-| 2.5 | HTTPS + custom domain (if free) | Cloud SRE | pending | |
-| 2.6 | Health check endpoint | Backend | pending | |
-| 2.7 | API_BASE_URL switched to production | Backend | pending | |
-| 2.8 | Multi-family member support working e2e | Android Dev | pending | |
-| 2.9 | Release signing keystore configured | Release | pending | |
-| 2.10 | Play Store listing copy | Release | pending | |
-| 2.11 | Play Store compliance docs | Release | pending | |
-| 2.12 | Hardcoded secrets/debug URLs removed | Release | pending | |
-| 2.13 | Landing screen images | UI/UX | pending | |
-| 2.14 | Architect sign-off on production readiness | Architect | pending | |
+## Ticket States
+- **backlog** — approved but not started
+- **active** — agent is working on it
+- **review** — code done, waiting for validator
+- **rejected** — validator found issues, back to agent
+- **done** — validated and merged
 
-**Phase 2 Gate:** Backend live on free cloud, release APK builds, no secrets in code, architect approved.
+## Discovery Sprint Tickets
 
-## Phase 3: Ship
-**Goal:** App submitted to Play Store.
-**Target:** 1 day after Phase 2
+| ID | Ticket | Agent | Validator | Status | Notes |
+|----|--------|-------|-----------|--------|-------|
+| D-01 | Codebase architecture audit | Architect | Owner | backlog | Review MVVM, Room, Hilt, Retrofit, sync |
+| D-02 | Write ARCHITECTURE.md | Architect | Owner | backlog | System diagram, module graph, data flow, tech debt |
+| D-03 | Dependency vulnerability scan | Architect | Owner | backlog | Outdated libs, CVEs, version conflicts |
+| D-04 | Free-tier cloud research | Cloud SRE | Owner | backlog | DB, compute, auth — no credit card |
+| D-05 | Write INFRA_PLAN.md | Cloud SRE | Owner | backlog | Chosen providers, reasoning, estimated limits |
+| D-06 | Firebase prod config audit | Cloud SRE | Owner | backlog | SHA-1, auth providers, security rules |
 
-| # | Deliverable | Owner | Status | Notes |
-|---|------------|-------|--------|-------|
-| 3.1 | Real device testing pass | ALL | pending | |
-| 3.2 | AAB built (bundleRelease) | Release | pending | |
-| 3.3 | Firebase release SHA-1 added | Release | pending | |
-| 3.4 | Play Store content rating completed | Release | pending | |
-| 3.5 | App icon + feature graphic + screenshots | UI/UX | pending | |
-| 3.6 | Play Store submission | Release | pending | |
+## Pre-Discovery Work (done before governance)
 
-**Phase 3 Gate:** App live on Play Store.
+| ID | Ticket | Agent | Validator | Status | Notes |
+|----|--------|-------|-----------|--------|-------|
+| P-01 | Backend health endpoint | Backend | Architect | done | needs validation |
+| P-02 | Docker hardening | Backend | Cloud SRE | done | needs validation |
+| P-03 | Privacy policy draft | Release | Architect | done | needs validation |
+| P-04 | Medical disclaimer draft | Release | Architect | done | needs validation |
 
-## Progress Log
-<!-- Work Manager updates this section -->
-| Timestamp | Agent | Update |
-|-----------|-------|--------|
-| | | |
+## Build Sprint Tickets (populated after discovery)
+_Architect and SRE will produce BACKLOG.md with justified tickets. Owner approves before build starts._
+
+| ID | Ticket | Agent | Validator | Status | Notes |
+|----|--------|-------|-----------|--------|-------|
+| | _awaiting discovery_ | | | | |
+
+## Iteration Log
+| # | Ticket | Agent | Validator | Result | Tokens | Duration | Notes |
+|---|--------|-------|-----------|--------|--------|----------|-------|
+| | | | | | | | |

@@ -10,15 +10,25 @@ The Chief of Staff acts on the Owner's behalf but cannot override the Owner.
 ## Fundamental Laws
 
 ### Law 1: Delivery Only
-Every line of code, every file, every action MUST directly contribute to a milestone
-in DELIVERY_PHASES.md. If it does not move a deliverable from "pending" to "done",
-do not do it.
+Every action MUST move a ticket in DELIVERY_PHASES.md from one state to the next.
+If it does not advance a ticket, do not do it.
 
 - NO "nice to haves"
 - NO refactoring for style unless it fixes a bug
 - NO exploring alternative approaches unless the current one is broken
-- NO writing code that is not needed for the current phase
+- NO writing code that is not needed for the current ticket
 - NO re-reading files you already read this session
+
+### Law 1a: Iteration Workflow
+All work follows this sequence:
+1. DISCOVERY: Architect + SRE audit code/infra, produce justified backlog
+2. OWNER APPROVAL: Owner reviews and approves backlog tickets
+3. BUILD: Agents pick approved tickets, work in short iterations (1-3 tickets each)
+4. VALIDATE: A different agent validates each ticket (see cross-validation matrix)
+5. DONE: Chief of Staff marks validated work as done
+
+No agent starts build work before discovery is approved.
+No agent marks their own work as done.
 
 ### Law 2: Cost Conscious
 Every token costs money. Every agent action has a price. Act accordingly.
