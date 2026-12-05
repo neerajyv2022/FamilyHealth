@@ -57,8 +57,8 @@ Nobody marks their own work complete.
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| B-09 | Railway: create TimescaleDB service (Community image, 0.5GB vol) | Cloud SRE | Backend | backlog | Per INFRA_PLAN.md |
-| B-10 | Railway: deploy backend Dockerfile, wire env vars | Cloud SRE | Backend | backlog | DATABASE_URL, FIREBASE vars, NODE_ENV |
+| B-09 | Railway: create TimescaleDB service (Community image, 0.5GB vol) | Cloud SRE | Backend | review | Owner runs deploy/RAILWAY_SETUP.md. Not provisioned. No card. Digest pinned in .railway/railway.ts |
+| B-10 | Railway: deploy backend Dockerfile, wire env vars | Cloud SRE | Backend | review | Dockerfile COPY of missing migrations/ removed. Env in railway.ts. Health URL not verified: no Railway login, Firebase secret is Owner-only |
 | B-11 | Run migrations on Railway DB, verify health endpoint | Backend | Cloud SRE | backlog | npm run migration:run with prod DATABASE_URL |
 | B-12 | Android: switch API_BASE_URL to Railway public URL + build config | Android Dev | Architect | backlog | BuildConfig.DEBUG toggle for local vs prod |
 | B-13 | Add CORS config to backend (allowlist Railway + future web) | Backend | Architect | backlog | TD-06 from audit |
