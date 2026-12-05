@@ -1,9 +1,9 @@
 # FamilyHealth — Delivery Backlog
 
-## Current Sprint: BUILD SPRINT 1 — COMPLETE
-**Goal:** Fix critical issues and harden the codebase for production.
-**Agents active:** Backend Engineer, Android Developer, Chief of Staff
-**Previous sprint:** Discovery — COMPLETE, approved by Owner 2026-12-05.
+## Current Sprint: BUILD SPRINT 2 — CLOUD DEPLOY + UI
+**Goal:** Deploy backend to Railway Free, wire Android app to prod, polish UI.
+**Agents active:** Cloud SRE, Backend Engineer, Android Developer, UI/UX Engineer
+**Previous sprint:** Build Sprint 1 — COMPLETE (all 8 tickets done 2026-12-05).
 
 ## Workflow
 ```
@@ -53,7 +53,20 @@ Nobody marks their own work complete.
 | P-03 | Privacy policy draft | Release | Architect | done | needs validation |
 | P-04 | Medical disclaimer draft | Release | Architect | done | needs validation |
 
-## Build Sprint 1 — Approved by Owner 2026-12-05
+## Build Sprint 2 — Cloud Deploy + UI — Approved by Owner 2026-12-05
+
+| ID | Ticket | Agent | Validator | Status | Notes |
+|----|--------|-------|-----------|--------|-------|
+| B-09 | Railway: create TimescaleDB service (Community image, 0.5GB vol) | Cloud SRE | Backend | backlog | Per INFRA_PLAN.md |
+| B-10 | Railway: deploy backend Dockerfile, wire env vars | Cloud SRE | Backend | backlog | DATABASE_URL, FIREBASE vars, NODE_ENV |
+| B-11 | Run migrations on Railway DB, verify health endpoint | Backend | Cloud SRE | backlog | npm run migration:run with prod DATABASE_URL |
+| B-12 | Android: switch API_BASE_URL to Railway public URL + build config | Android Dev | Architect | backlog | BuildConfig.DEBUG toggle for local vs prod |
+| B-13 | Add CORS config to backend (allowlist Railway + future web) | Backend | Architect | backlog | TD-06 from audit |
+| B-14 | UI audit: apply HEALTH_UI_GUIDELINES to existing Compose screens | UI/UX | Architect | backlog | Relaunch UI/UX agent |
+| B-15 | Firebase console hardening (Owner manual checks) | Owner | Cloud SRE | backlog | 6 checks from INFRA_PLAN.md |
+| B-16 | Smoke test: register → add reading → sync → verify in prod DB | Backend | Architect | backlog | End-to-end prod validation |
+
+## Build Sprint 1 — COMPLETE — Approved by Owner 2026-12-05
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
