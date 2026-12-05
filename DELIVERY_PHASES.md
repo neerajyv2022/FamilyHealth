@@ -59,9 +59,9 @@ Nobody marks their own work complete.
 |----|--------|-------|-----------|--------|-------|
 | B-09 | Railway: create TimescaleDB service (Community image, 0.5GB vol) | Cloud SRE | Backend | backlog | Per INFRA_PLAN.md |
 | B-10 | Railway: deploy backend Dockerfile, wire env vars | Cloud SRE | Backend | backlog | DATABASE_URL, FIREBASE vars, NODE_ENV |
-| B-11 | Run migrations on Railway DB, verify health endpoint | Backend | Cloud SRE | backlog | npm run migration:run with prod DATABASE_URL |
+| B-11 | Run migrations on Railway DB, verify health endpoint | Backend | Cloud SRE | backlog | BLOCKED on B-09/B-10; local fresh TimescaleDB verification unavailable because Docker daemon is not running. Prod command documented in backend/README.md: from backend/, set Railway DATABASE_URL and run npm run migration:run. |
 | B-12 | Android: switch API_BASE_URL to Railway public URL + build config | Android Dev | Architect | backlog | BuildConfig.DEBUG toggle for local vs prod |
-| B-13 | Add CORS config to backend (allowlist Railway + future web) | Backend | Architect | backlog | TD-06 from audit |
+| B-13 | Add CORS config to backend (allowlist Railway + future web) | Backend | Architect | review | CORS_ORIGINS comma-separated allowlist; localhost:3000 development fallback |
 | B-14 | UI audit: apply HEALTH_UI_GUIDELINES to existing Compose screens | UI/UX | Architect | backlog | Relaunch UI/UX agent |
 | B-15 | Firebase console hardening (Owner manual checks) | Owner | Cloud SRE | backlog | 6 checks from INFRA_PLAN.md |
 | B-16 | Smoke test: register → add reading → sync → verify in prod DB | Backend | Architect | backlog | End-to-end prod validation |
