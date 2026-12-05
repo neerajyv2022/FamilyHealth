@@ -59,6 +59,14 @@ $ npm run test:cov
 
 ## Deployment
 
+Set `CORS_ORIGINS` to a comma-separated list of allowed browser origins (for example, the Railway API consumer's origin). In development, it defaults to `http://localhost:3000`.
+
+Run database migrations once after the Railway TimescaleDB service is provisioned and reachable. From `backend/`, with `DATABASE_URL` set to the Railway database connection string, run:
+
+```bash
+npm run migration:run
+```
+
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
 
 If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
