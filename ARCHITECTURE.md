@@ -1,4 +1,4 @@
-﻿# FamilyHealth — Architecture
+# FamilyHealth — Architecture
 
 **Author:** Architect agent  
 **Date:** 2026-12-05  
