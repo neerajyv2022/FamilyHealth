@@ -21,9 +21,19 @@ You MUST stop and report when ANY of these is true:
 
 ### How to Report Completion
 When you finish a deliverable or stop:
-1. Update DELIVERY_PHASES.md — change the status from "pending" to "done" with a timestamp
+1. Update DELIVERY_PHASES.md — change the status to "review" (NOT "done" — only Chief of Staff marks done after integration test)
 2. Git commit your work with a clear message describing what changed
 3. Write a summary: what you did, what you changed, what remains, what you are blocked on
+
+### Integration Test Requirement
+If you are assigned as the integration tester for a sprint (SRE or Backend), you MUST:
+1. Merge all validated branches to the staging branch
+2. Run: `docker-compose down; docker-compose up -d --build`
+3. Wait for NestJS to log "Nest application successfully started"
+4. Verify: `GET /` returns 200
+5. Run: `npm run migration:run` (if DB changes)
+6. Report PASS or FAIL with evidence (logs, error messages)
+If ANY check fails, file a P0 bug ticket and BLOCK the merge to base.
 
 ### How to Report Being Blocked
 If you need something from another agent or the coordinator:

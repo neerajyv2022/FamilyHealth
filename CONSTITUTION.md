@@ -25,10 +25,29 @@ All work follows this sequence:
 2. OWNER APPROVAL: Owner reviews and approves backlog tickets
 3. BUILD: Agents pick approved tickets, work in short iterations (1-3 tickets each)
 4. VALIDATE: A different agent validates each ticket (see cross-validation matrix)
-5. DONE: Chief of Staff marks validated work as done
+5. INTEGRATE: Chief of Staff merges validated branches to a staging branch
+6. INTEGRATION TEST: SRE or Backend agent runs full-stack verification on staging
+7. DONE: Chief of Staff merges staging to base only after integration test passes
 
 No agent starts build work before discovery is approved.
 No agent marks their own work as done.
+
+### Law 1b: Merge Gate — Nothing Breaks Base
+Agent branches NEVER merge directly to the base branch. All merges go through staging first.
+
+**Integration test requirements (mandatory before base merge):**
+1. Docker rebuild: `docker-compose up --build` must succeed
+2. Backend boot: NestJS must log "Nest application successfully started"
+3. Health check: `GET /` on the API must return 200
+4. Migration check: all migrations must run without error
+5. If Android files changed: Gradle sync + build must succeed
+
+If any check fails, the merge is BLOCKED. The failing issue becomes a P0 bug ticket assigned to the responsible agent. Base branch stays untouched until the fix passes all checks.
+
+**Who runs integration tests:**
+- Backend changes → Backend Engineer or Cloud SRE
+- Android changes → Architect (code review) + Owner (emulator build)
+- Mixed changes → Cloud SRE runs backend checks, Owner runs Android build
 
 ### Law 2: Cost Conscious
 Every token costs money. Every agent action has a price. Act accordingly.

@@ -7,13 +7,18 @@
 
 ## Workflow
 ```
-Discovery → Design/Plan → Build → Validate → Done
+Discovery → Build → Code Review → Merge to Staging → Integration Test → Merge to Base → Done
 ```
 - Architect + SRE produce BACKLOG.md and INFRA_PLAN.md
 - Owner approves backlog (this becomes the real ticket list)
 - Build agents pick tickets from approved backlog
-- A different agent validates each ticket (see cross-validation matrix)
-- Chief of Staff marks tickets done or rejected
+- A different agent validates each ticket (code review — see cross-validation matrix)
+- Chief of Staff merges validated branches to **staging** branch
+- Integration agent (SRE or Backend) runs full-stack verification on staging:
+  - Docker rebuild + boot + health check + migration check
+  - Android Gradle build (if app/ changed)
+- Integration test PASSES → Chief of Staff merges staging to base
+- Integration test FAILS → P0 bug ticket, base stays untouched
 
 ## Cross-Validation Matrix
 | Who Codes | Who Validates |
@@ -29,9 +34,11 @@ Nobody marks their own work complete.
 ## Ticket States
 - **backlog** — approved but not started
 - **active** — agent is working on it
-- **review** — code done, waiting for validator
+- **review** — code done, waiting for code review
 - **rejected** — validator found issues, back to agent
-- **done** — validated and merged
+- **staging** — code reviewed, merged to staging branch
+- **verified** — integration test passed on staging
+- **done** — merged to base, confirmed working
 
 ## Discovery Sprint Tickets
 
