@@ -92,22 +92,24 @@ Nobody marks their own work complete. Enforce this matrix:
 
 ### Base Branch
 - **Name:** `claude/tech-stack-design-plan-h0echv`
-- **Latest commit:** `2f3fb23` — Simplify root controller
+- **Latest commit:** `c6bf6b1` — Add CHIEF_OF_STAFF.md to mandatory reading list for CoS agent
 - **Remote:** `origin` → `https://github.com/neerajyv2022/FamilyHealth.git`
+- **Staging:** no `staging` branch exists. Do not create one to paper over merges that already landed.
+- **CoS worktree:** `neerajyv1/chief-of-staff` is at `9df198b` and is not an ancestor of base. This file is not on that branch. Read and update the copy on the base worktree until the Owner realigns the branch. Do not reset it without Owner approval.
 
 ### Sprint Status: BUILD SPRINT 2 — CLOUD DEPLOY + UI
 | ID | Ticket | Agent | Status | What Happened |
 |----|--------|-------|--------|---------------|
-| B-09 | Railway TimescaleDB | Cloud SRE | backlog | Config in `.railway/railway.ts`, needs Owner to provision on Railway |
-| B-10 | Railway deploy | Cloud SRE | backlog | Guide at `deploy/RAILWAY_SETUP.md`, needs provisioning |
-| B-11 | Migrations on Railway | Backend | blocked | Waiting on B-09/B-10 |
-| B-12 | BuildConfig API toggle | Android Dev | done | `87bc554` — debug=localhost, release=Railway placeholder. Merged to base. |
-| B-13 | CORS config | Backend | review | `e420f29` — CORS_ORIGINS env var. Merged to base but status not updated. |
-| B-14 | UI audit | UI/UX | done | 7 fixes (dark mode, WCAG, clinical colors, 32sp BP, mmHg labels, accessibility, sync badge). Merged to base. |
-| B-15 | Firebase hardening | Owner | backlog | 6 manual console checks from INFRA_PLAN.md |
-| B-16 | Smoke test | Backend | blocked | Needs backend + Railway working |
+| B-09 | Railway TimescaleDB | Cloud SRE | backlog | Config is on base (`fe7cec0`, merge `fe3dd05`). Railway service is not created. Owner must provision. |
+| B-10 | Railway deploy | Cloud SRE | backlog | `deploy/RAILWAY_SETUP.md` is on base. Deploy is not provisioned. Owner must provision. |
+| B-11 | Migrations on Railway | Backend | backlog | Blocked on B-09/B-10. |
+| B-12 | BuildConfig API toggle | Android Dev | review | On base `dc74cde` (`87bc554`) before the merge gate. Architect has not reviewed. Not done. |
+| B-13 | CORS config | Backend | review | On base `f3198dc` (`e420f29`) before the merge gate. Architect has not reviewed. Not done. |
+| B-14 | UI audit | UI/UX | review | On base `7704dfd` (`9676042`) before the merge gate. Architect has not reviewed. Not done. |
+| B-15 | Firebase hardening | Owner | backlog | 6 manual console checks from INFRA_PLAN.md. Second emulator SHA-1 still open. |
+| B-16 | Smoke test | Backend | backlog | Blocked on Railway provisioning. |
 
-**NOTE:** Sprint 2 work was merged directly to base WITHOUT going through staging + integration test. This violated Law 1b (which was added AFTER the merge). The backend broke as a result. It's been fixed (root controller + .dockerignore), but going forward ALL merges must use the staging gate.
+**NOTE:** Sprint 2 code was merged straight to base before Law 1b. There is still no staging branch and no recorded integration test. Checked 2026-12-06 01:55. B-12, B-13, and B-14 stay in review. The boot break was fixed afterward (`1d03a76`, `aeb290d`, `2f3fb23`) and those fixes are also already on base. Do not mark Sprint 2 tickets done until the Architect reviews the code and an integration test passes.
 
 ### Bug Fixes Applied (not from sprint tickets)
 - Root controller not registered in app.module → NestJS wouldn't boot. Fixed by Codex. Commits: `1d03a76`, `aeb290d`, `2f3fb23`.
@@ -130,10 +132,14 @@ Run `orca worktree ps --json` to get current state. Known worktrees:
 - `release-compliance` — neerajyv1/release-compliance
 
 ### Agents (Orca)
-- All Sprint 2 agents completed their work
-- Backend debug agent (Codex) — done, fixed boot issue
-- Firebase debug agent (Codex) — done, improved error handling
-- No agents currently running
+Checked `orca worktree ps --json` at 01:55 on 2026-12-06. FamilyHealth worktrees are inactive. No sprint agent is running.
+
+- Sprint 2 commits are already on base. Android B-12 session (Codex) last reported the BuildConfig toggle committed.
+- NestJS debug session (Claude, devops-startup) last reported `/health` existed but `AppController` was missing from `AppModule.controllers`. That fix is on base.
+- Firebase debug agent (Codex) is done. Commit `9fc2dea` is merged.
+- Architect branch is still `59bfab5` (Sprint 1 approval only). No Sprint 2 review commit.
+- `release-compliance` has untracked drafts: `PRIVACY_POLICY.md`, `DISCLAIMER.md`, `PLAY_STORE_COMPLIANCE.md`, `PLAY_STORE_LISTING.md`, `RELEASE_CHECKLIST.md`.
+- Untracked Room schema `app/schemas/com.familyhealth.data.local.db.AppDatabase/2.json` is on the Android Studio worktree and on `ui-ux-engineer`. Left untracked.
 
 ## Lessons Learned (add to this as you go)
 
@@ -154,6 +160,12 @@ Codex sometimes makes changes but doesn't commit. After an agent finishes, check
 
 ### 6. Debug goes to agents, not Owner
 Owner (Neeraj) uses Opus 4.6 for coordination only. All debugging should be delegated to Codex or Grok agents on their worktrees. The Owner decides what to investigate; agents do the investigation.
+
+### 7. CoS branch is behind base
+`neerajyv1/chief-of-staff` diverged at `9df198b` before Sprint 1 was closed on base. This file lives on `claude/tech-stack-design-plan-h0echv`. Update that copy. Do not reset the CoS branch without Owner approval.
+
+### 8. Shell is pre-approved
+Owner granted all bash for CoS on 2026-12-06. Run git and `orca worktree ps` without stopping to ask.
 
 ## How to Dump Context Here
 When you learn something new during your session — a gotcha, a workaround, a process that works — add it to the appropriate section above:

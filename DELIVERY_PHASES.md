@@ -2,7 +2,7 @@
 
 ## Current Sprint: BUILD SPRINT 2 — CLOUD DEPLOY + UI
 **Goal:** Deploy backend to Railway Free, wire Android app to prod, polish UI.
-**Agents active:** Cloud SRE, Backend Engineer, Android Developer, UI/UX Engineer
+**Agents active:** none. B-12, B-13, and B-14 are in review on base. B-09, B-10, and B-15 wait on the Owner.
 **Previous sprint:** Build Sprint 1 — COMPLETE (all 8 tickets done 2026-12-05).
 
 ## Workflow
@@ -64,14 +64,14 @@ Nobody marks their own work complete.
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| B-09 | Railway: create TimescaleDB service (Community image, 0.5GB vol) | Cloud SRE | Backend | backlog | Per INFRA_PLAN.md |
-| B-10 | Railway: deploy backend Dockerfile, wire env vars | Cloud SRE | Backend | backlog | DATABASE_URL, FIREBASE vars, NODE_ENV |
-| B-11 | Run migrations on Railway DB, verify health endpoint | Backend | Cloud SRE | backlog | BLOCKED on B-09/B-10; local fresh TimescaleDB verification unavailable because Docker daemon is not running. Prod command documented in backend/README.md: from backend/, set Railway DATABASE_URL and run npm run migration:run. |
-| B-12 | Android: switch API_BASE_URL to Railway public URL + build config | Android Dev | Architect | backlog | BuildConfig.DEBUG toggle for local vs prod |
-| B-13 | Add CORS config to backend (allowlist Railway + future web) | Backend | Architect | review | CORS_ORIGINS comma-separated allowlist; localhost:3000 development fallback |
-| B-14 | UI audit: apply HEALTH_UI_GUIDELINES to existing Compose screens | UI/UX | Architect | backlog | Relaunch UI/UX agent |
-| B-15 | Firebase console hardening (Owner manual checks) | Owner | Cloud SRE | backlog | 6 checks from INFRA_PLAN.md |
-| B-16 | Smoke test: register → add reading → sync → verify in prod DB | Backend | Architect | backlog | End-to-end prod validation |
+| B-09 | Railway: create TimescaleDB service (Community image, 0.5GB vol) | Cloud SRE | Backend | backlog | Config on base fe7cec0. Service not provisioned. Owner action. |
+| B-10 | Railway: deploy backend Dockerfile, wire env vars | Cloud SRE | Backend | backlog | Guide on base. Deploy not provisioned. Owner action. |
+| B-11 | Run migrations on Railway DB, verify health endpoint | Backend | Cloud SRE | backlog | BLOCKED on B-09/B-10. |
+| B-12 | Android: switch API_BASE_URL to Railway public URL + build config | Android Dev | Architect | review | On base dc74cde (87bc554) before the merge gate. Architect has not reviewed. |
+| B-13 | Add CORS config to backend (allowlist Railway + future web) | Backend | Architect | review | On base f3198dc (e420f29) before the merge gate. Architect has not reviewed. |
+| B-14 | UI audit: apply HEALTH_UI_GUIDELINES to existing Compose screens | UI/UX | Architect | review | On base 7704dfd (9676042) before the merge gate. Architect has not reviewed. |
+| B-15 | Firebase console hardening (Owner manual checks) | Owner | Cloud SRE | backlog | 6 checks from INFRA_PLAN.md. Second emulator SHA-1 still open. |
+| B-16 | Smoke test: register → add reading → sync → verify in prod DB | Backend | Architect | backlog | BLOCKED on Railway provisioning. |
 
 ## Build Sprint 1 — COMPLETE — Approved by Owner 2026-12-05
 
