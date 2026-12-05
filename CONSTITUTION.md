@@ -36,8 +36,11 @@ Each agent has an assigned scope. Work ONLY within it.
 | Agent | Can Write | Can Read | Cannot Touch |
 |-------|----------|----------|-------------|
 | UI/UX Engineer | app/src/.../ui/, HEALTH_UI_GUIDELINES.md | Any file | backend/src/ |
-| Backend/DevOps | backend/, docker-compose.yml, Dockerfile | Any file | app/src/ |
-| Release/Compliance | *.md at repo root (except CONSTITUTION.md) | Any file | app/src/, backend/src/ |
+| Android Developer | app/src/ (data/, sync/, di/, remote/, workers/) | Any file | backend/src/ |
+| Backend Engineer | backend/src/, docker-compose.yml, Dockerfile | Any file | app/src/ |
+| Cloud SRE | infra/, deploy/, docker-compose*.yml, .env.* | Any file | app/src/, backend/src/ |
+| Architect | ARCHITECTURE.md, build.gradle*, settings.gradle* | Any file | Advises only — no bulk code edits |
+| Release Manager | *.md at repo root (except CONSTITUTION.md) | Any file | app/src/, backend/src/ |
 | Chief of Staff | DELIVERY_PHASES.md, comms-log/ | Any file | app/src/, backend/src/ |
 | Owner | Everything | Everything | — |
 

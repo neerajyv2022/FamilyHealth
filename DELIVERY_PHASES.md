@@ -11,13 +11,18 @@
 | 1.3 | History screen polished | UI/UX | pending | |
 | 1.4 | ClinicalColors theme finalized | UI/UX | pending | |
 | 1.5 | ReadingCard + SyncStatusBadge refined | UI/UX | pending | |
-| 1.6 | Backend unit tests (>60% coverage) | Backend | pending | |
-| 1.7 | Backend e2e tests for all endpoints | Backend | pending | |
-| 1.8 | Firebase auth guard hardened | Backend | pending | |
-| 1.9 | Privacy Policy draft | Release | pending | |
-| 1.10 | Medical disclaimer | Release | pending | |
+| 1.6 | Push notification setup (WorkManager) | Android Dev | pending | |
+| 1.7 | CSV/PDF export for readings | Android Dev | pending | |
+| 1.8 | Offline-first sync reliability | Android Dev | pending | |
+| 1.9 | Backend unit tests (>60% coverage) | Backend | pending | |
+| 1.10 | Backend e2e tests for all endpoints | Backend | pending | |
+| 1.11 | Firebase auth guard hardened | Backend | pending | |
+| 1.12 | Architecture review + ARCHITECTURE.md | Architect | pending | |
+| 1.13 | Dependency audit (outdated/vulnerable) | Architect | pending | |
+| 1.14 | Privacy Policy draft | Release | pending | |
+| 1.15 | Medical disclaimer | Release | pending | |
 
-**Phase 1 Gate:** App builds clean, all tests pass, privacy policy exists.
+**Phase 1 Gate:** App builds clean, all tests pass, privacy policy exists, architecture doc approved.
 
 ## Phase 2: Production Ready
 **Goal:** Backend deployed, app signed, Play Store listing ready.
@@ -25,17 +30,22 @@
 
 | # | Deliverable | Owner | Status | Notes |
 |---|------------|-------|--------|-------|
-| 2.1 | Backend deployed to production | Backend | pending | |
-| 2.2 | HTTPS enabled | Backend | pending | |
-| 2.3 | Health check endpoint | Backend | pending | |
-| 2.4 | Release signing keystore configured | Release | pending | |
-| 2.5 | Play Store listing copy | Release | pending | |
-| 2.6 | Play Store compliance docs | Release | pending | |
-| 2.7 | Hardcoded secrets/debug URLs removed | Release | pending | |
-| 2.8 | API_BASE_URL switched to production | Backend | pending | |
-| 2.9 | Landing screen images | UI/UX | pending | |
+| 2.1 | Free-tier cloud DB provisioned (Supabase/Neon/Railway) | Cloud SRE | pending | |
+| 2.2 | Free-tier compute provisioned (Render/Railway/Fly.io) | Cloud SRE | pending | |
+| 2.3 | Firebase Auth production config | Cloud SRE | pending | |
+| 2.4 | Backend deployed to free-tier cloud | Cloud SRE | pending | |
+| 2.5 | HTTPS + custom domain (if free) | Cloud SRE | pending | |
+| 2.6 | Health check endpoint | Backend | pending | |
+| 2.7 | API_BASE_URL switched to production | Backend | pending | |
+| 2.8 | Multi-family member support working e2e | Android Dev | pending | |
+| 2.9 | Release signing keystore configured | Release | pending | |
+| 2.10 | Play Store listing copy | Release | pending | |
+| 2.11 | Play Store compliance docs | Release | pending | |
+| 2.12 | Hardcoded secrets/debug URLs removed | Release | pending | |
+| 2.13 | Landing screen images | UI/UX | pending | |
+| 2.14 | Architect sign-off on production readiness | Architect | pending | |
 
-**Phase 2 Gate:** Backend live, release APK builds, no secrets in code.
+**Phase 2 Gate:** Backend live on free cloud, release APK builds, no secrets in code, architect approved.
 
 ## Phase 3: Ship
 **Goal:** App submitted to Play Store.

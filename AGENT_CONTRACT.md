@@ -33,9 +33,13 @@ If you need something from another agent or the coordinator:
 ### File Ownership
 | Agent | Owns | Do NOT Touch |
 |-------|------|-------------|
-| UI/UX | app/src/main/java/com/familyhealth/ui/, HEALTH_UI_GUIDELINES.md | backend/ |
-| Backend | backend/, docker-compose.yml | app/ |
-| Release | PRIVACY_POLICY.md, DISCLAIMER.md, PLAY_STORE_COMPLIANCE.md, RELEASE_CHECKLIST.md | app/src/, backend/src/ (read-only scan OK) |
+| UI/UX | app/src/.../ui/, HEALTH_UI_GUIDELINES.md | backend/ |
+| Android Dev | app/src/ (data/, sync/, di/, remote/, workers/) | backend/ |
+| Backend | backend/src/, docker-compose.yml | app/ |
+| Cloud SRE | infra/, deploy/, docker-compose*.yml, .env.* | app/src/, backend/src/ |
+| Architect | ARCHITECTURE.md, build.gradle*, settings.gradle* | No bulk code edits |
+| Release | PRIVACY_POLICY.md, DISCLAIMER.md, PLAY_STORE_COMPLIANCE.md | app/src/, backend/src/ |
+| Chief of Staff | DELIVERY_PHASES.md, comms-log/ | app/src/, backend/src/ |
 | ALL | DELIVERY_PHASES.md (update your own rows only), TODO.md (read only) | |
 
 ### Token Conservation
