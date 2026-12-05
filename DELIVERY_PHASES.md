@@ -57,14 +57,14 @@ Nobody marks their own work complete.
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| B-01 | Pin TypeORM to 0.3.x, verify build | Backend | Cloud SRE | backlog | CRITICAL — Docker build likely broken |
-| B-02 | Fix SQL injection in TrendsService | Backend | Architect | backlog | CRITICAL — range param into SQL INTERVAL |
-| B-03 | Room migration strategy v1→v2 | Android Dev | Architect | backlog | HIGH — release builds crash on schema change |
-| B-04 | Replace firebaseUid with displayName in invites | Backend | Architect | backlog | HIGH — internal ID leak |
-| B-05 | Add @nestjs/throttler to invite endpoints | Backend | Architect | backlog | MEDIUM — rate limiting |
-| B-06 | Add explicit OkHttp timeouts | Android Dev | Architect | backlog | LOW — mobile network resilience |
-| B-07 | Add ViewModel unit tests (BpEntry, GlucoseEntry) | Android Dev | Architect | backlog | MEDIUM — zero test coverage |
-| B-08 | Add backend integration tests (auth + invites) | Backend | Cloud SRE | backlog | MEDIUM — minimal test coverage |
+| B-01 | Pin TypeORM to 0.3.x, verify build | Backend | Cloud SRE | review | 72bf005 on neerajyv1/backend-build |
+| B-02 | Fix SQL injection in TrendsService | Backend | Architect | review | f3dab80 — enum validation + parameterized casting |
+| B-03 | Room migration strategy v1→v2 | Android Dev | Architect | review | 5199545 on neerajyv1/android-build |
+| B-04 | Replace firebaseUid with displayName in invites | Backend | Architect | review | 16ab270 — display name added |
+| B-05 | Add @nestjs/throttler to invite endpoints | Backend | Architect | review | 4757656 |
+| B-06 | Add explicit OkHttp timeouts | Android Dev | Architect | review | 8f40afc — 30s connect/read/write |
+| B-07 | Add ViewModel unit tests (BpEntry, GlucoseEntry) | Android Dev | Architect | review | 7488f69 — tests added, not run (no SDK) |
+| B-08 | Add backend integration tests (auth + invites) | Backend | Cloud SRE | review | 7605b01 — e2e test passed |
 
 ## Iteration Log
 | # | Ticket | Agent | Validator | Result | Tokens | Duration | Notes |
