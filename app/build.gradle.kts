@@ -139,4 +139,9 @@ dependencies {
 
     // Coroutines
     implementation(libs.coroutines.android)
+
+    // Unit tests
+    testImplementation(libs.junit)
+    testImplementation(libs.mockito.core)
+    testImplementation(libs.coroutines.test)
 }

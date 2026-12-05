@@ -7,6 +7,7 @@ import { BpModule } from './bp/bp.module';
 import { GlucoseModule } from './glucose/glucose.module';
 import { TrendsModule } from './trends/trends.module';
 import { InvitesModule } from './invites/invites.module';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { initFirebase } from './config/firebase.config';
 
 initFirebase();
@@ -14,6 +15,7 @@ initFirebase();
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 10 }]),
     TypeOrmModule.forRoot({
       type: 'postgres',
       url: process.env.DATABASE_URL,

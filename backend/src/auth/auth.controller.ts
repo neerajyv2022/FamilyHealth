@@ -1,9 +1,11 @@
 import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { FirebaseTokenGuard } from '../common/guards/firebase-token.guard';
 
 @Controller('auth')
+@UseGuards(ThrottlerGuard)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
@@ -13,6 +15,7 @@ export class AuthController {
    * Idempotent — calling again for an existing uid returns the existing user.
    */
   @Post('register')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @UseGuards(FirebaseTokenGuard)
   @HttpCode(200)
   async register(

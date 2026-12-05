@@ -1,4 +1,4 @@
-# FamilyHealth — Infrastructure Plan
+﻿# FamilyHealth — Infrastructure Plan
 
 **Tickets:** D-04 (free-tier research), D-05 (this plan), D-06 (Firebase audit)
 **Author:** Cloud SRE

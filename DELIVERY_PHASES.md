@@ -1,9 +1,9 @@
 # FamilyHealth — Delivery Backlog
 
-## Current Sprint: DISCOVERY
-**Goal:** Architect + SRE audit the codebase and infra. Produce a justified backlog.
-**Agents active:** Architect, Cloud SRE
-**All other agents:** WAIT until discovery is approved by Owner.
+## Current Sprint: BUILD SPRINT 2 — CLOUD DEPLOY + UI
+**Goal:** Deploy backend to Railway Free, wire Android app to prod, polish UI.
+**Agents active:** Cloud SRE, Backend Engineer, Android Developer, UI/UX Engineer
+**Previous sprint:** Build Sprint 1 — COMPLETE (all 8 tickets done 2026-12-05).
 
 ## Workflow
 ```
@@ -37,12 +37,12 @@ Nobody marks their own work complete.
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| D-01 | Codebase architecture audit | Architect | Owner | backlog | Review MVVM, Room, Hilt, Retrofit, sync |
-| D-02 | Write ARCHITECTURE.md | Architect | Owner | backlog | System diagram, module graph, data flow, tech debt |
-| D-03 | Dependency vulnerability scan | Architect | Owner | backlog | Outdated libs, CVEs, version conflicts |
-| D-04 | Free-tier cloud research | Cloud SRE | Owner | review | 2026-12-05 21:54. Findings in INFRA_PLAN.md. Awaiting Owner |
-| D-05 | Write INFRA_PLAN.md | Cloud SRE | Owner | review | 2026-12-05 21:54. Railway Free + Firebase Spark. Awaiting Owner |
-| D-06 | Firebase prod config audit | Cloud SRE | Owner | review | 2026-12-05 21:54. Repo audit done. Console checks listed for Owner |
+| D-01 | Codebase architecture audit | Architect | Owner | done | ARCHITECTURE.md committed 4fe85c7 |
+| D-02 | Write ARCHITECTURE.md | Architect | Owner | done | System diagram, module graph, tech debt |
+| D-03 | Dependency vulnerability scan | Architect | Owner | done | 2 critical, 4 medium, 4 minor found |
+| D-04 | Free-tier cloud research | Cloud SRE | Owner | done | Railway Free chosen |
+| D-05 | Write INFRA_PLAN.md | Cloud SRE | Owner | done | INFRA_PLAN.md committed c134208 |
+| D-06 | Firebase prod config audit | Cloud SRE | Owner | done | 6 Owner console checks listed |
 
 ## Pre-Discovery Work (done before governance)
 
@@ -53,14 +53,40 @@ Nobody marks their own work complete.
 | P-03 | Privacy policy draft | Release | Architect | done | needs validation |
 | P-04 | Medical disclaimer draft | Release | Architect | done | needs validation |
 
-## Build Sprint Tickets (populated after discovery)
-_Architect and SRE will produce BACKLOG.md with justified tickets. Owner approves before build starts._
+## Build Sprint 2 — Cloud Deploy + UI — Approved by Owner 2026-12-05
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| | _awaiting discovery_ | | | | |
+| B-09 | Railway: create TimescaleDB service (Community image, 0.5GB vol) | Cloud SRE | Backend | backlog | Per INFRA_PLAN.md |
+| B-10 | Railway: deploy backend Dockerfile, wire env vars | Cloud SRE | Backend | backlog | DATABASE_URL, FIREBASE vars, NODE_ENV |
+| B-11 | Run migrations on Railway DB, verify health endpoint | Backend | Cloud SRE | backlog | npm run migration:run with prod DATABASE_URL |
+| B-12 | Android: switch API_BASE_URL to Railway public URL + build config | Android Dev | Architect | backlog | BuildConfig.DEBUG toggle for local vs prod |
+| B-13 | Add CORS config to backend (allowlist Railway + future web) | Backend | Architect | backlog | TD-06 from audit |
+| B-14 | UI audit: apply HEALTH_UI_GUIDELINES to existing Compose screens | UI/UX | Architect | backlog | Relaunch UI/UX agent |
+| B-15 | Firebase console hardening (Owner manual checks) | Owner | Cloud SRE | backlog | 6 checks from INFRA_PLAN.md |
+| B-16 | Smoke test: register → add reading → sync → verify in prod DB | Backend | Architect | backlog | End-to-end prod validation |
+
+## Build Sprint 1 — COMPLETE — Approved by Owner 2026-12-05
+
+| ID | Ticket | Agent | Validator | Status | Notes |
+|----|--------|-------|-----------|--------|-------|
+| B-01 | Pin TypeORM to 0.3.x, verify build | Backend | Cloud SRE | done | 72bf005 — validated: ^0.3.21 pinned, build passes |
+| B-02 | Fix SQL injection in TrendsService | Backend | Architect | done | f3dab80 — APPROVED by Architect (59bfab5) |
+| B-03 | Room migration strategy v1→v2 | Android Dev | Architect | done | 5199545 — APPROVED by Architect (59bfab5) |
+| B-04 | Replace firebaseUid with displayName in invites | Backend | Architect | done | 16ab270 — APPROVED by Architect (59bfab5) |
+| B-05 | Add @nestjs/throttler to invite endpoints | Backend | Architect | done | 4757656 — APPROVED by Architect (59bfab5) |
+| B-06 | Add explicit OkHttp timeouts | Android Dev | Architect | done | 8f40afc — APPROVED by Architect (59bfab5) |
+| B-07 | Add ViewModel unit tests (BpEntry, GlucoseEntry) | Android Dev | Architect | done | 7488f69 — APPROVED by Architect (59bfab5) |
+| B-08 | Add backend integration tests (auth + invites) | Backend | Cloud SRE | done | 7605b01 — validated: 159-line e2e test, correct assertions |
 
 ## Iteration Log
 | # | Ticket | Agent | Validator | Result | Tokens | Duration | Notes |
 |---|--------|-------|-----------|--------|--------|----------|-------|
-| | | | | | | | |
+| 1 | B-01 | Backend (Codex) | Cloud SRE → Chief of Staff | APPROVED | — | ~2h | SRE got stuck; CoS validated manually |
+| 2 | B-02 | Backend (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
+| 3 | B-03 | Android Dev (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
+| 4 | B-04 | Backend (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
+| 5 | B-05 | Backend (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
+| 6 | B-06 | Android Dev (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
+| 7 | B-07 | Android Dev (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
+| 8 | B-08 | Backend (Codex) | Cloud SRE → Chief of Staff | APPROVED | — | ~2h | SRE got stuck; CoS validated manually |
