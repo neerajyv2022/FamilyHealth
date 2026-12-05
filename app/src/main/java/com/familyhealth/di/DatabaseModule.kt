@@ -22,7 +22,7 @@ object DatabaseModule {
     @Provides
     fun provideDatabase(@ApplicationContext ctx: Context): AppDatabase {
         val builder = Room.databaseBuilder(ctx, AppDatabase::class.java, AppDatabase.NAME)
-            .addMigrations()
+            .addMigrations(AppDatabase.MIGRATION_1_2)
 
         if (BuildConfig.DEBUG) {
             builder.fallbackToDestructiveMigration()
