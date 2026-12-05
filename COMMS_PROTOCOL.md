@@ -6,19 +6,35 @@ All agent communication is logged in `comms-log/` at the repo root.
 ## File Naming
 One file per day: `comms-log/YYYY-MM-DD.md`
 
-Example: `comms-log/2026-12-05.md`
+## CRITICAL: Branch Conflict Prevention
+Each agent works on its own branch. To avoid comms-log merge conflicts:
+
+1. **Before writing:** Pull latest from the base branch into your comms-log file:
+   ```
+   git fetch origin
+   git checkout origin/claude/tech-stack-design-plan-h0echv -- comms-log/
+   ```
+2. **Append** your entry to the END of the file. NEVER rewrite or replace existing entries.
+3. **Commit** the comms-log change immediately after writing.
+4. The comms-log is append-only. If you see entries from other agents, KEEP them.
 
 ## Log Entry Format
-Every message between agents MUST be appended to today's log file in this exact format:
+Every message MUST use a REAL timestamp from the system clock.
+Do NOT write `[Start]`, `[Done]`, or any placeholder. Get the actual time:
+```
+date +%H:%M    (Linux/Mac)
+Get-Date -Format "HH:mm"    (PowerShell)
+```
 
+Format:
 ```markdown
 ### [HH:MM] FROM → TO
 **Agent:** <agent-name> (<agent-type>/<model>)
 **To:** <recipient-agent-name> | ALL | OWNER
 **Type:** status | question | blocker | done | review-request
-**Re:** <deliverable ID from DELIVERY_PHASES.md, e.g. "1.1">
+**Re:** <ticket ID from DELIVERY_PHASES.md>
 
-<message body>
+<message body — keep SHORT>
 
 ---
 ```
@@ -30,12 +46,10 @@ Every message between agents MUST be appended to today's log file in this exact 
 **Agent:** UI/UX Engineer (claude/opus-4-6)
 **To:** Chief of Staff
 **Type:** done
-**Re:** 1.1 — Dashboard screen polished
+**Re:** D-01 — Codebase architecture audit
 
-Completed Dashboard polish. Changes:
-- Added hero card with latest BP reading
-- Color-coded readings per ClinicalColors
-- Added 7-day sparkline
+Completed audit. ARCHITECTURE.md written with system diagram, module graph, 
+tech debt register. 2 critical issues found (SQL injection, broken TypeORM version).
 Committed as abc1234.
 
 ---
@@ -44,11 +58,11 @@ Committed as abc1234.
 ## Rules
 1. EVERY agent-to-agent message gets logged — no exceptions
 2. Agents MUST read today's log file before starting work to get context
-3. When sending via `orca orchestration send`, ALSO append to the log file
-4. The Chief of Staff reads the log to track progress
-5. The Owner reads the log to understand what happened
-6. Keep messages SHORT — what you did, what changed, what's blocked
-7. Always reference a deliverable ID from DELIVERY_PHASES.md
+3. ALWAYS use real HH:MM timestamps — never placeholders
+4. ALWAYS pull latest comms-log before appending — never overwrite other entries
+5. Keep messages SHORT — what you did, what changed, what's blocked
+6. Always reference a ticket ID from DELIVERY_PHASES.md
+7. The comms-log is a permanent historical record — never delete entries
 
 ## Message Types
 | Type | When to Use |
