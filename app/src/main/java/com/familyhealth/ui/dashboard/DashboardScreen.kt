@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -115,6 +116,7 @@ fun DashboardScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     EmptyState(
+                        icon = Icons.Default.GroupAdd,
                         message = "No family members yet.\nTap + to add the first profile.",
                         ctaLabel = "Add Member",
                         onCta = onAddSubject,
@@ -124,7 +126,7 @@ fun DashboardScreen(
             else -> {
                 LazyColumn(
                     contentPadding = padding,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                     modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
                     item { Spacer(Modifier.height(4.dp)) }
@@ -163,11 +165,10 @@ private fun SubjectSummaryCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(Modifier.padding(16.dp)) {
-            // Header: avatar + name/relation
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SubjectAvatar(name = subject.name, color = avatarColor)
                 Spacer(Modifier.width(14.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(
                         subject.name,
                         style = MaterialTheme.typography.titleMedium,
@@ -178,6 +179,21 @@ private fun SubjectSummaryCard(
                             it.replaceFirstChar { c -> c.uppercase() },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                val hasAnyReading = summary.latestBp != null || summary.latestGlucose != null
+                if (!hasAnyReading) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = avatarColor.copy(alpha = 0.1f),
+                    ) {
+                        Text(
+                            "New",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = avatarColor,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
                 }
@@ -276,10 +292,10 @@ private fun ReadingTile(
     }
     Surface(
         modifier = modifier.semantics { contentDescription = a11yDesc },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         color = tintColor.copy(alpha = 0.07f),
     ) {
-        Column(modifier = Modifier.padding(10.dp)) {
+        Column(modifier = Modifier.padding(12.dp)) {
             Text(
                 label,
                 style = MaterialTheme.typography.labelSmall,

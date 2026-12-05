@@ -17,9 +17,24 @@ object ClinicalColors {
     val GlucoseElevated = Color(0xFFF9A825)  // 100–125 mg/dL — guideline Amber
     val GlucoseHigh     = Color(0xFFC62828)  // ≥ 126 mg/dL — guideline Red
 
+    // Vitals accent
+    val Pulse = Color(0xFFE91E63)
+
     // Informational / UI state colors
     val InfoBlue = Color(0xFF1565C0)   // sync status, timestamps, neutral data
     val InactiveGray = Color(0xFF757575) // past readings, disabled states
+
+    // Surface tints — lighter backgrounds behind clinical values (light mode)
+    val BpNormalSurface    = Color(0xFFE8F5E9)
+    val BpElevatedSurface  = Color(0xFFFFF8E1)
+    val BpStage1Surface    = Color(0xFFFFF3E0)
+    val BpStage2Surface    = Color(0xFFFFEBEE)
+    val BpCrisisSurface    = Color(0xFFF3E5F5)
+
+    val GlucoseLowSurface      = Color(0xFFE3F2FD)
+    val GlucoseNormalSurface   = Color(0xFFE8F5E9)
+    val GlucoseElevatedSurface = Color(0xFFFFF8E1)
+    val GlucoseHighSurface     = Color(0xFFFFEBEE)
 }
 
 fun bpColor(systolic: Int, diastolic: Int): Color = when {
