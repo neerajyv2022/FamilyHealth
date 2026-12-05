@@ -22,6 +22,9 @@ export class User {
   @Column({ type: 'text', default: 'owner' })
   role: string;
 
+  @Column({ name: 'display_name', type: 'text', default: 'Family member' })
+  displayName: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

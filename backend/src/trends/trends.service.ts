@@ -7,7 +7,12 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Subject } from '../subjects/entities/subject.entity';
 
-export type TrendRange = 'week' | 'month' | 'quarter' | 'year';
+export enum TrendRange {
+  Week = 'week',
+  Month = 'month',
+  Quarter = 'quarter',
+  Year = 'year',
+}
 
 export interface BpTrendPoint {
   bucket: string;
@@ -56,7 +61,7 @@ export class TrendsService {
   ): Promise<BpTrendPoint[]> {
     await this.assertOwnership(subjectId, householdId);
 
-    if (range === 'week') {
+    if (range === TrendRange.Week) {
       // Raw readings for the last 7 days — fast, no aggregate overhead
       const rows: Array<Record<string, unknown>> =
         await this.dataSource.query(
@@ -83,10 +88,10 @@ export class TrendsService {
     // For month/quarter/year: query continuous aggregate bp_daily.
     // UNION ALL with today's raw readings to cover the current (not yet aggregated) day.
     const intervalMap: Record<TrendRange, string> = {
-      week: '7 days',
-      month: '30 days',
-      quarter: '90 days',
-      year: '365 days',
+      [TrendRange.Week]: '7 days',
+      [TrendRange.Month]: '30 days',
+      [TrendRange.Quarter]: '90 days',
+      [TrendRange.Year]: '365 days',
     };
     const interval = intervalMap[range];
 
@@ -103,7 +108,7 @@ export class TrendsService {
           reading_count
        FROM bp_daily
        WHERE subject_id = $1
-         AND bucket >= NOW() - INTERVAL '${interval}'
+         AND bucket >= NOW() - $2::interval
          AND bucket < date_trunc('day', NOW())
 
        UNION ALL
@@ -125,7 +130,7 @@ export class TrendsService {
        HAVING COUNT(*) > 0
 
        ORDER BY bucket ASC`,
-      [subjectId],
+      [subjectId, interval],
     );
 
     return rows.map((r) => this.mapBpRow(r));
@@ -138,7 +143,7 @@ export class TrendsService {
   ): Promise<GlucoseTrendPoint[]> {
     await this.assertOwnership(subjectId, householdId);
 
-    if (range === 'week') {
+    if (range === TrendRange.Week) {
       const rows: Array<Record<string, unknown>> =
         await this.dataSource.query(
           `SELECT
@@ -159,10 +164,10 @@ export class TrendsService {
     }
 
     const intervalMap: Record<TrendRange, string> = {
-      week: '7 days',
-      month: '30 days',
-      quarter: '90 days',
-      year: '365 days',
+      [TrendRange.Week]: '7 days',
+      [TrendRange.Month]: '30 days',
+      [TrendRange.Quarter]: '90 days',
+      [TrendRange.Year]: '365 days',
     };
     const interval = intervalMap[range];
 
@@ -176,7 +181,7 @@ export class TrendsService {
           reading_count
        FROM glucose_daily
        WHERE subject_id = $1
-         AND bucket >= NOW() - INTERVAL '${interval}'
+         AND bucket >= NOW() - $2::interval
          AND bucket < date_trunc('day', NOW())
 
        UNION ALL
@@ -195,7 +200,7 @@ export class TrendsService {
        HAVING COUNT(*) > 0
 
        ORDER BY bucket ASC, meal_context ASC`,
-      [subjectId],
+      [subjectId, interval],
     );
 
     return rows.map((r) => this.mapGlucoseRow(r));

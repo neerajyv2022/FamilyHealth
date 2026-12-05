@@ -29,6 +29,10 @@ export class AuthService {
     });
 
     if (existing) {
+      if (!existing.displayName || existing.displayName === 'Family member') {
+        existing.displayName = displayName;
+        await this.userRepo.save(existing);
+      }
       return {
         user: existing,
         householdType: existing.household?.type ?? 'family',
@@ -43,6 +47,7 @@ export class AuthService {
       firebaseUid,
       householdId: household.id,
       role: 'owner',
+      displayName,
     });
     await this.userRepo.save(user);
 
@@ -67,12 +72,19 @@ export class AuthService {
     householdId: string,
   ): Promise<User> {
     const existing = await this.userRepo.findOne({ where: { firebaseUid } });
-    if (existing) return existing;
+    if (existing) {
+      if (!existing.displayName || existing.displayName === 'Family member') {
+        existing.displayName = displayName;
+        await this.userRepo.save(existing);
+      }
+      return existing;
+    }
 
     const user = this.userRepo.create({
       firebaseUid,
       householdId,
       role: 'member',
+      displayName,
     });
     await this.userRepo.save(user);
 
