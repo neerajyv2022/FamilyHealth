@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.familyhealth.data.local.entity.BpReadingEntity
 import com.familyhealth.data.local.entity.GlucoseReadingEntity
@@ -23,8 +25,13 @@ private val timeFmt = SimpleDateFormat("MMM d, h:mm a", Locale.getDefault())
 @Composable
 fun BpReadingCard(reading: BpReadingEntity, modifier: Modifier = Modifier) {
     val bandColor = bpColor(reading.systolic, reading.diastolic)
+    val label = bpLabel(reading.systolic, reading.diastolic)
+    val a11yDesc = "Blood pressure ${reading.systolic} over ${reading.diastolic} mmHg, $label" +
+        (reading.pulse?.let { ", pulse $it beats per minute" } ?: "")
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = a11yDesc },
         shape = RoundedCornerShape(8.dp),
     ) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
@@ -44,12 +51,19 @@ fun BpReadingCard(reading: BpReadingEntity, modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(
-                        "${reading.systolic} / ${reading.diastolic}",
-                        style = MaterialTheme.typography.titleLarge,
-                    )
+                    Column {
+                        Text(
+                            "${reading.systolic} / ${reading.diastolic}",
+                            style = MaterialTheme.typography.headlineLarge,
+                        )
+                        Text(
+                            "mmHg",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     ClinicalBadge(
-                        label = bpLabel(reading.systolic, reading.diastolic),
+                        label = label,
                         color = bandColor,
                     )
                 }
@@ -88,8 +102,13 @@ fun BpReadingCard(reading: BpReadingEntity, modifier: Modifier = Modifier) {
 @Composable
 fun GlucoseReadingCard(reading: GlucoseReadingEntity, modifier: Modifier = Modifier) {
     val bandColor = glucoseColor(reading.valueMgdl)
+    val label = glucoseLabel(reading.valueMgdl)
+    val a11yDesc = "Blood glucose ${reading.valueMgdl.toInt()} milligrams per deciliter, " +
+        "$label, ${mealContextLabel(reading.mealContext)}"
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = a11yDesc },
         shape = RoundedCornerShape(8.dp),
     ) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
@@ -111,10 +130,10 @@ fun GlucoseReadingCard(reading: GlucoseReadingEntity, modifier: Modifier = Modif
                 ) {
                     Text(
                         "${reading.valueMgdl.toInt()} mg/dL",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.headlineMedium,
                     )
                     ClinicalBadge(
-                        label = glucoseLabel(reading.valueMgdl),
+                        label = label,
                         color = bandColor,
                     )
                 }

@@ -15,6 +15,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -262,8 +264,18 @@ private fun ReadingTile(
     tintColor: Color,
     modifier: Modifier = Modifier,
 ) {
+    val a11yDesc = buildString {
+        append(label)
+        if (value != "—") {
+            append(": $value")
+            if (unit != null) append(" $unit")
+            if (badge != null) append(", $badge")
+        } else {
+            append(": no reading")
+        }
+    }
     Surface(
-        modifier = modifier,
+        modifier = modifier.semantics { contentDescription = a11yDesc },
         shape = RoundedCornerShape(12.dp),
         color = tintColor.copy(alpha = 0.07f),
     ) {
@@ -277,11 +289,11 @@ private fun ReadingTile(
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     value,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 if (unit != null) {
-                    Spacer(Modifier.width(3.dp))
+                    Spacer(Modifier.width(4.dp))
                     Text(
                         unit,
                         style = MaterialTheme.typography.labelSmall,

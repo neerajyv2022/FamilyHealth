@@ -8,8 +8,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+// WCAG contrast: dark text on light/amber backgrounds, white on dark backgrounds
+private fun badgeTextColor(background: Color): Color {
+    val luminance = 0.299f * background.red + 0.587f * background.green + 0.114f * background.blue
+    return if (luminance > 0.45f) Color(0xFF212121) else Color.White
+}
 
 @Composable
 fun ClinicalBadge(
@@ -19,8 +26,9 @@ fun ClinicalBadge(
 ) {
     Text(
         text = label,
-        color = Color.White,
-        fontSize = 11.sp,
+        color = badgeTextColor(color),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Medium,
         modifier = modifier
             .clip(RoundedCornerShape(4.dp))
             .background(color)

@@ -1,5 +1,6 @@
 package com.familyhealth.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -65,7 +66,7 @@ private val WarmDarkColors = darkColorScheme(
 
 @Composable
 fun FamilyHealthTheme(
-    darkTheme: Boolean = false,
+    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     val colors = if (darkTheme) WarmDarkColors else WarmLightColors

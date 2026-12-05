@@ -18,8 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.familyhealth.ui.theme.ClinicalColors
 
-private val SystolicColor  = Color(0xFFFF6B9D)
-private val DiastolicColor = Color(0xFF7B61FF)
+// Informational clinical colors — not branding palette
+private val SystolicColor  = Color(0xFFC62828)   // dark red — systolic is the higher-risk line
+private val DiastolicColor = Color(0xFF1565C0)   // informational blue — diastolic secondary
 
 @Composable
 fun BpChartComposable(

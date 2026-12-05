@@ -4,17 +4,22 @@ import androidx.compose.ui.graphics.Color
 
 object ClinicalColors {
     // BP bands — ACC/AHA 2017, classified on worse of systolic or diastolic
-    val BpNormal    = Color(0xFF4CAF50)  // sys < 120 AND dia < 80
-    val BpElevated  = Color(0xFFFFC107)  // sys 120–129 AND dia < 80
-    val BpStage1    = Color(0xFFFF9800)  // sys 130–139 OR dia 80–89
-    val BpStage2    = Color(0xFFF44336)  // sys ≥ 140 OR dia ≥ 90
-    val BpCrisis    = Color(0xFF9C27B0)  // sys > 180 OR dia > 120
+    // Colors align with HEALTH_UI_GUIDELINES clinical palette
+    val BpNormal    = Color(0xFF2E7D32)  // sys < 120 AND dia < 80  — guideline Green
+    val BpElevated  = Color(0xFFF9A825)  // sys 120–129 AND dia < 80 — guideline Amber
+    val BpStage1    = Color(0xFFEF6C00)  // sys 130–139 OR dia 80–89 — guideline Orange
+    val BpStage2    = Color(0xFFC62828)  // sys ≥ 140 OR dia ≥ 90   — guideline Red
+    val BpCrisis    = Color(0xFF6A1B9A)  // sys > 180 OR dia > 120  — deep purple (AHA crisis)
 
     // Glucose bands — ADA Standards of Medical Care 2024 (fasting reference)
-    val GlucoseLow      = Color(0xFF2196F3)  // < 70 mg/dL
-    val GlucoseNormal   = Color(0xFF4CAF50)  // 70–99 mg/dL
-    val GlucoseElevated = Color(0xFFFFC107)  // 100–125 mg/dL
-    val GlucoseHigh     = Color(0xFFF44336)  // ≥ 126 mg/dL
+    val GlucoseLow      = Color(0xFF1565C0)  // < 70 mg/dL  — guideline Blue (informational)
+    val GlucoseNormal   = Color(0xFF2E7D32)  // 70–99 mg/dL — guideline Green
+    val GlucoseElevated = Color(0xFFF9A825)  // 100–125 mg/dL — guideline Amber
+    val GlucoseHigh     = Color(0xFFC62828)  // ≥ 126 mg/dL — guideline Red
+
+    // Informational / UI state colors
+    val InfoBlue = Color(0xFF1565C0)   // sync status, timestamps, neutral data
+    val InactiveGray = Color(0xFF757575) // past readings, disabled states
 }
 
 fun bpColor(systolic: Int, diastolic: Int): Color = when {
