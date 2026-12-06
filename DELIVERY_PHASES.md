@@ -77,7 +77,7 @@ Nobody marks their own work complete.
 | S3-04 | Add periodic WorkManager sync + fix WORK_NAME policy inconsistency | Android Developer | Architect | backlog | HIGH — PENDING records stuck; BpRepository REPLACE vs SubjectRepository KEEP can cancel in-flight sync |
 | S3-05 | Individual mode empty state copy in DashboardScreen | UI/UX Engineer | Architect | backlog | LOW — hardcoded "No family members yet" wrong for individual users |
 | S3-06 | Family dashboard individual-first screen pass | UI/UX Engineer | Architect | backlog | HIGH — title hardcoded "Family Health"; invite/manage shown for individual users; no pull-to-refresh |
-| S3-07 | Backend: add meal-context filter to GET /trends/glucose | Backend Engineer | Architect | backlog | MEDIUM — glucose trends mix all meal contexts; clinically misleading |
+| S3-07 | Backend: add meal-context filter to GET /trends/glucose | Backend Engineer | Architect | review | MEDIUM — glucose trends mix all meal contexts; clinically misleading |
 | S3-08 | Android: glucose meal-context filter chip in TrendsScreen | UI/UX Engineer | Architect | backlog | MEDIUM — depends on S3-07; All/Fasting/Post-Meal filter chips above glucose chart |
 | S3-09 | Fasting/Post-Meal primary toggle in GlucoseEntryScreen | UI/UX Engineer | Architect | backlog | MEDIUM — 5-chip 2-row layout; Fasting+Post-Meal should be a prominent segmented toggle |
 | S3-10 | Reading type labels: glucose context in dashboard tile + meal-aware clinical classification | UI/UX Engineer | Architect | backlog | HIGH — glucoseColor/glucoseLabel use fasting thresholds for all readings (clinical bug); dashboard tile shows no meal context |
