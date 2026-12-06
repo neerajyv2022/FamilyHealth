@@ -36,6 +36,7 @@ interface FamilyHealthApi {
     suspend fun getGlucoseTrend(
         @Path("subjectId") subjectId: String,
         @Query("range") range: String,
+        @Query("mealContext") mealContext: String? = null,
     ): Response<List<Map<String, Any>>>
 
     @POST("invites")

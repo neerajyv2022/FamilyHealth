@@ -78,7 +78,7 @@ Nobody marks their own work complete.
 | S3-05 | Individual mode empty state copy in DashboardScreen | UI/UX Engineer | Architect | review | d35ce20 — Person icon + individual copy; ViewModel isIndividual preservation fix |
 | S3-06 | Family dashboard individual-first screen pass | UI/UX Engineer | Architect | review | dfc2f78 — title adapts; invite/manage hidden for individual; PullToRefreshBox wired |
 | S3-07 | Backend: add meal-context filter to GET /trends/glucose | Backend Engineer | Architect | backlog | MEDIUM — glucose trends mix all meal contexts; clinically misleading |
-| S3-08 | Android: glucose meal-context filter chip in TrendsScreen | UI/UX Engineer | Architect | backlog | MEDIUM — depends on S3-07; All/Fasting/Post-Meal filter chips above glucose chart |
+| S3-08 | Android: glucose meal-context filter chip in TrendsScreen | UI/UX Engineer | Architect | review | FilterChip row All/Fasting/Post-Meal above glucose chart; ViewModel glucoseMealFilter state + setGlucoseMealFilter; API mealContext param |
 | S3-09 | Fasting/Post-Meal primary toggle in GlucoseEntryScreen | UI/UX Engineer | Architect | review | 7daff72 — SegmentedButton Fasting/Post-Meal + secondary chips for other contexts |
 | S3-10 | Reading type labels: glucose context in dashboard tile + meal-aware clinical classification | UI/UX Engineer | Architect | review | b3423bd — meal-aware glucoseColor/glucoseLabel; subtitle + note on dashboard tile |
 

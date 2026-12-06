@@ -36,6 +36,7 @@ data class TrendsUiState(
     val windowDates: List<String> = emptyList(),
     val loading: Boolean = false,
     val error: String? = null,
+    val glucoseMealFilter: String? = null,
 )
 
 @HiltViewModel
@@ -48,13 +49,16 @@ class TrendsViewModel @Inject constructor(
     val state = _state.asStateFlow()
 
     private val dayFmt = SimpleDateFormat("MMM d", Locale.getDefault())
+    private var currentSubjectId: String = ""
 
     fun load(subjectId: String, range: String) {
+        currentSubjectId = subjectId
         _state.update { it.copy(loading = true, error = null, range = range) }
         viewModelScope.launch {
             try {
                 val cutoff = cutoffMillis(range)
                 val windowDates = generateWindowDates(range)
+                val mealFilter = _state.value.glucoseMealFilter
 
                 val bpPoints = bpDao.observeForSubject(subjectId).first()
                     .filter { it.ts >= cutoff }
@@ -74,6 +78,7 @@ class TrendsViewModel @Inject constructor(
 
                 val glucosePoints = glucoseDao.observeForSubject(subjectId).first()
                     .filter { it.ts >= cutoff }
+                    .let { readings -> if (mealFilter != null) readings.filter { it.mealContext == mealFilter } else readings }
                     .groupBy { dayFmt.format(Date(it.ts)) to it.mealContext }
                     .entries
                     .sortedBy { windowDates.indexOf(it.key.first) }
@@ -98,6 +103,11 @@ class TrendsViewModel @Inject constructor(
                 _state.update { it.copy(loading = false, error = e.message) }
             }
         }
+    }
+
+    fun setGlucoseMealFilter(filter: String?) {
+        _state.update { it.copy(glucoseMealFilter = filter) }
+        if (currentSubjectId.isNotEmpty()) load(currentSubjectId, _state.value.range)
     }
 
     private fun rangeDays(range: String) = when (range) {
