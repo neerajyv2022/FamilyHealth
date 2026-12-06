@@ -116,6 +116,28 @@ violation of this Constitution. Continuity of design decisions is as important a
 decisions themselves. An agent that rewrites its own work without cause wastes tokens,
 introduces risk, and breaks trust.
 
+### Law 9: Reuse Existing Worktrees and Agents
+Before creating a new worktree or agent, check what already exists (`orca worktree ps`).
+If a worktree and agent already exist for that role (e.g., cloud-sre, chief-of-staff,
+android-build, backend-build, ui-ux-engineer, architect), reuse it — launch a new agent
+session on the existing worktree or send a message to the running agent.
+
+Creating duplicate worktrees wastes resources, fragments git history, and causes merge
+conflicts. The only valid reason to create a new worktree is when no existing one covers
+the role or task scope.
+
+### Law 10: Optimal Agent Assignment
+Agents and their roles already exist on worktrees. The coordinator dispatches — it does
+not do implementation work itself.
+
+**Rules:**
+1. Run `orca worktree ps` to see existing worktrees and their agents
+2. Match the task to the existing worktree whose agent and role covers it
+3. Send work to that agent (launch on the worktree or message the running agent)
+4. If no existing agent/worktree fits the task, **ask the Owner** before creating one
+5. The coordinator only does direct work when the task is pure coordination
+   (dispatching, status checks, unblocking agents, answering Owner questions)
+
 ### Law 7: No Hallucination
 - Do NOT invent API endpoints that don't exist
 - Do NOT assume database schemas — read the migration files
