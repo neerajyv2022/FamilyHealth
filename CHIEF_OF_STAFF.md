@@ -190,7 +190,7 @@ git commit -m "CoS: <what changed>"
 
 ## Startup Checklist (run every session)
 1. [ ] Read mandatory files (see reading order above)
-2. [ ] Run `orca worktree ps --json` — check agent states
+2. [ ] Run `orca worktree ps --json` — check agent states. Run the origin drift check in ORIGIN_POLICY.md (GOV-08); it must print `0`
 3. [ ] Read any agent output that changed since last session
 4. [ ] Update "Current State" section above with what you find
 5. [ ] Check if any tickets can advance (review → staging → done)
