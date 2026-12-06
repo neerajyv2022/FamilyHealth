@@ -1,9 +1,10 @@
 # FamilyHealth — Delivery Backlog
 
-## Current Sprint: BUILD SPRINT 1
-**Goal:** Fix critical issues and harden the codebase for production.
-**Agents active:** Backend Engineer, Android Developer, Chief of Staff
-**Previous sprint:** Discovery — COMPLETE, approved by Owner 2026-12-05.
+## Current Sprint: SPRINT 3 DISCOVERY
+**Goal:** Gap analysis for Journey 1 (Manual Health Logging + Family Dashboard + Sync). Produce justified backlog for Owner approval.
+**Agents active:** Architect
+**Previous sprint:** Build Sprint 1 — in progress (B-01, B-08 still backlog; B-02 through B-07 done).
+**Discovery started:** 2026-12-06
 
 ## Workflow
 ```
@@ -65,6 +66,16 @@ Nobody marks their own work complete.
 | B-06 | Add explicit OkHttp timeouts | Android Dev | Architect | done | APPROVED 2026-12-05; 30s connect/read/write |
 | B-07 | Add ViewModel unit tests (BpEntry, GlucoseEntry) | Android Dev | Architect | done | APPROVED 2026-12-05; 3 tests each, mockito + coroutines-test |
 | B-08 | Add backend integration tests (auth + invites) | Backend | Cloud SRE | backlog | MEDIUM — minimal test coverage |
+
+## Sprint 3 Discovery Tickets
+
+| ID | Ticket | Agent | Validator | Status | Notes |
+|----|--------|-------|-----------|--------|-------|
+| S3-01 | Replace TimescaleDB migrations with plain Postgres DDL | Backend Engineer | Cloud SRE | backlog | CRITICAL — migrations 004+005 fail on plain Postgres; docker-compose image must change |
+| S3-02 | Rewrite TrendsService month/quarter/year queries for plain Postgres | Backend Engineer | Architect | backlog | CRITICAL — TrendsScreen broken beyond week range; queries bp_daily/glucose_daily caggs that don't exist |
+| S3-03 | Add GET endpoints to FamilyHealthApi + downstream seed on login | Android Developer | Architect | backlog | HIGH — no server→device restore; reinstall loses all data |
+| S3-04 | Add periodic WorkManager sync + fix WORK_NAME policy inconsistency | Android Developer | Architect | backlog | HIGH — PENDING records stuck with no retry until next write |
+| S3-05 | Individual mode empty state copy in DashboardScreen | UI/UX Engineer | Architect | backlog | LOW — hardcoded "No family members yet" wrong for individual users |
 
 ## Iteration Log
 | # | Ticket | Agent | Validator | Result | Tokens | Duration | Notes |
