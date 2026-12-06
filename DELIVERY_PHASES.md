@@ -91,3 +91,9 @@ Nobody marks their own work complete.
 | 4 | B-05 | Backend | Architect | APPROVED | — | — | throttler guard on auth + invite |
 | 5 | B-06 | Android Dev | Architect | APPROVED | — | — | 30s OkHttp timeouts |
 | 6 | B-07 | Android Dev | Architect | APPROVED | — | — | 6 ViewModel unit tests |
+
+## Owner-Authorized Android Release Prep - 2026-12-06
+
+| ID | Ticket | Agent | Validator | Status | Notes |
+|----|--------|-------|-----------|--------|-------|
+| R-01 | Configure production API, release signing, Firebase verification, and release APK | Android Developer | Architect | active | Production URL and signing configured; assembleRelease blocked because app/google-services.json is absent, so Firebase project ID and APK remain unverified/unbuilt |
