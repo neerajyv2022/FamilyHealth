@@ -151,6 +151,8 @@ On service `db` → Settings → Networking: no generated domain, no TCP proxy. 
 
 `backend/Dockerfile` no longer copies `/app/migrations`. That directory is not in the repo (the TypeORM files live in `src/migrations/` and compile into `dist/`). The old `COPY` fails the image build. `railway up` uploads this checkout, so you do not need to push first.
 
+> **GOV-03 (2026-12-07):** for every deploy after the initial setup, use `deploy/railway-deploy.ps1` from a clean checkout of the base tip. Do not run `railway up` by hand. The command below documents what the script runs.
+
 ```powershell
 railway up ./backend --path-as-root --service api
 ```
@@ -195,7 +197,7 @@ On the trial end date, or when the $5 grant hits zero:
 
 1. Open https://railway.com/workspace/plans
 2. Switch to Free. Do not add a card. Do not choose Hobby.
-3. Redeploy `api` with the same `railway up` command.
+3. Redeploy `api` with `deploy/railway-deploy.ps1`.
 4. Confirm `db` still has its volume and no public proxy.
 
 ## Hand-off
