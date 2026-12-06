@@ -53,16 +53,30 @@ fun bpLabel(systolic: Int, diastolic: Int): String = when {
     else -> "Normal"
 }
 
-fun glucoseColor(valueMgdl: Float): Color = when {
-    valueMgdl < 70  -> ClinicalColors.GlucoseLow
-    valueMgdl < 100 -> ClinicalColors.GlucoseNormal
-    valueMgdl < 126 -> ClinicalColors.GlucoseElevated
-    else            -> ClinicalColors.GlucoseHigh
+// ADA 2024: fasting Normal < 100, Elevated 100–125, High ≥ 126
+// ADA 2024: 2h post-meal Normal < 140, Elevated 140–199, High ≥ 200
+fun glucoseColor(valueMgdl: Float, mealContext: String = "fasting"): Color {
+    if (valueMgdl < 70f) return ClinicalColors.GlucoseLow
+    return if (mealContext == "post_meal") when {
+        valueMgdl < 140f -> ClinicalColors.GlucoseNormal
+        valueMgdl < 200f -> ClinicalColors.GlucoseElevated
+        else             -> ClinicalColors.GlucoseHigh
+    } else when {
+        valueMgdl < 100f -> ClinicalColors.GlucoseNormal
+        valueMgdl < 126f -> ClinicalColors.GlucoseElevated
+        else             -> ClinicalColors.GlucoseHigh
+    }
 }
 
-fun glucoseLabel(valueMgdl: Float): String = when {
-    valueMgdl < 70  -> "Low"
-    valueMgdl < 100 -> "Normal"
-    valueMgdl < 126 -> "Elevated"
-    else            -> "High"
+fun glucoseLabel(valueMgdl: Float, mealContext: String = "fasting"): String {
+    if (valueMgdl < 70f) return "Low"
+    return if (mealContext == "post_meal") when {
+        valueMgdl < 140f -> "Normal"
+        valueMgdl < 200f -> "Elevated"
+        else             -> "High"
+    } else when {
+        valueMgdl < 100f -> "Normal"
+        valueMgdl < 126f -> "Elevated"
+        else             -> "High"
+    }
 }

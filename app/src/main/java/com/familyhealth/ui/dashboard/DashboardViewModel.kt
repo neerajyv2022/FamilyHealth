@@ -12,6 +12,7 @@ import com.familyhealth.domain.model.Subject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class SubjectSummary(
@@ -24,6 +25,7 @@ data class DashboardUiState(
     val summaries: List<SubjectSummary> = emptyList(),
     val loading: Boolean = true,
     val isIndividual: Boolean = false,
+    val isRefreshing: Boolean = false,
 )
 
 @HiltViewModel
@@ -34,11 +36,24 @@ class DashboardViewModel @Inject constructor(
     private val prefs: UserPreferencesRepository,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(DashboardUiState(isIndividual = prefs.isIndividual))
+    private val isIndividual: Boolean = prefs.isIndividual
+
+    private val _state = MutableStateFlow(DashboardUiState(isIndividual = isIndividual))
     val state = _state.asStateFlow()
 
     init {
         observeSummaries()
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            _state.update { it.copy(isRefreshing = true) }
+            try {
+                // S3-03: seedFromServer() calls go here once S3-03 is merged
+            } finally {
+                _state.update { it.copy(isRefreshing = false) }
+            }
+        }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -46,7 +61,7 @@ class DashboardViewModel @Inject constructor(
         subjectRepo.observeAll()
             .flatMapLatest { subjects ->
                 if (subjects.isEmpty()) {
-                    flowOf(DashboardUiState(summaries = emptyList(), loading = false))
+                    flowOf(DashboardUiState(summaries = emptyList(), loading = false, isIndividual = isIndividual))
                 } else {
                     val summaryFlows = subjects.map { subject ->
                         combine(
@@ -57,7 +72,7 @@ class DashboardViewModel @Inject constructor(
                         }
                     }
                     combine(*summaryFlows.toTypedArray()) { array ->
-                        DashboardUiState(summaries = array.toList(), loading = false)
+                        DashboardUiState(summaries = array.toList(), loading = false, isIndividual = isIndividual)
                     }
                 }
             }

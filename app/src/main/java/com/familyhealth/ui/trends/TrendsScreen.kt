@@ -108,6 +108,19 @@ fun TrendsScreen(
 
             Spacer(Modifier.height(16.dp))
 
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            ) {
+                listOf(null to "All", "fasting" to "Fasting", "post_meal" to "Post-Meal").forEach { (key, label) ->
+                    FilterChip(
+                        selected = state.glucoseMealFilter == key,
+                        onClick = { vm.setGlucoseMealFilter(key) },
+                        label = { Text(label) },
+                    )
+                }
+            }
+
             TrendChartCard(
                 title = "Blood Glucose",
                 icon = Icons.Default.WaterDrop,

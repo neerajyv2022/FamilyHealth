@@ -10,8 +10,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +36,15 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 private val relTimeFmt = SimpleDateFormat("h:mm a", Locale.getDefault())
+
+private fun mealContextLabel(key: String): String = when (key) {
+    "fasting"   -> "Fasting"
+    "pre_meal"  -> "Pre-meal"
+    "post_meal" -> "Post-meal"
+    "random"    -> "Random"
+    "bedtime"   -> "Bedtime"
+    else        -> key
+}
 
 private val avatarColors = listOf(
     Color(0xFF7B61FF),
@@ -76,15 +87,17 @@ fun DashboardScreen(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text("Family Health", fontWeight = FontWeight.Bold)
+                        Text(if (state.isIndividual) "My Health" else "Family Health", fontWeight = FontWeight.Bold)
                     }
                 },
                 actions = {
-                    IconButton(onClick = onInvite) {
-                        Icon(Icons.Default.PersonAdd, contentDescription = "Invite family member")
-                    }
-                    IconButton(onClick = onManageMembers) {
-                        Icon(Icons.Default.Group, contentDescription = "Manage members")
+                    if (!state.isIndividual) {
+                        IconButton(onClick = onInvite) {
+                            Icon(Icons.Default.PersonAdd, contentDescription = "Invite family member")
+                        }
+                        IconButton(onClick = onManageMembers) {
+                            Icon(Icons.Default.Group, contentDescription = "Manage members")
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -102,45 +115,54 @@ fun DashboardScreen(
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
-        when {
-            state.loading -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        PullToRefreshBox(
+            isRefreshing = state.isRefreshing,
+            onRefresh = vm::refresh,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            when {
+                state.loading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
                 }
-            }
-            state.summaries.isEmpty() -> {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    EmptyState(
-                        icon = Icons.Default.GroupAdd,
-                        message = "No family members yet.\nTap + to add the first profile.",
-                        ctaLabel = "Add Member",
-                        onCta = onAddSubject,
-                    )
-                }
-            }
-            else -> {
-                LazyColumn(
-                    contentPadding = padding,
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                ) {
-                    item { Spacer(Modifier.height(4.dp)) }
-                    itemsIndexed(state.summaries, key = { _, s -> s.subject.id }) { index, summary ->
-                        SubjectSummaryCard(
-                            summary = summary,
-                            avatarColor = avatarColors[index % avatarColors.size],
-                            onLogBp = { onLogBp(summary.subject.id) },
-                            onLogGlucose = { onLogGlucose(summary.subject.id) },
-                            onViewTrends = { onViewTrends(summary.subject.id) },
-                            onTapCard = { onViewHistory(summary.subject.id, summary.subject.name) },
+                state.summaries.isEmpty() -> {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(padding),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        EmptyState(
+                            icon = if (state.isIndividual) Icons.Default.Person else Icons.Default.GroupAdd,
+                            message = if (state.isIndividual)
+                                "No profile yet.\nTap + to set up your health profile."
+                            else
+                                "No family members yet.\nTap + to add the first profile.",
+                            ctaLabel = if (state.isIndividual) "Set Up Profile" else "Add Member",
+                            onCta = onAddSubject,
                         )
                     }
-                    item { Spacer(Modifier.height(80.dp)) }
+                }
+                else -> {
+                    LazyColumn(
+                        contentPadding = padding,
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    ) {
+                        item { Spacer(Modifier.height(4.dp)) }
+                        itemsIndexed(state.summaries, key = { _, s -> s.subject.id }) { index, summary ->
+                            SubjectSummaryCard(
+                                summary = summary,
+                                avatarColor = avatarColors[index % avatarColors.size],
+                                onLogBp = { onLogBp(summary.subject.id) },
+                                onLogGlucose = { onLogGlucose(summary.subject.id) },
+                                onViewTrends = { onViewTrends(summary.subject.id) },
+                                onTapCard = { onViewHistory(summary.subject.id, summary.subject.name) },
+                            )
+                        }
+                        item { Spacer(Modifier.height(80.dp)) }
+                    }
                 }
             }
         }
@@ -210,6 +232,7 @@ private fun SubjectSummaryCard(
                     badge = summary.latestBp?.let { bpLabel(it.systolic, it.diastolic) },
                     badgeColor = summary.latestBp?.let { bpColor(it.systolic, it.diastolic) },
                     time = summary.latestBp?.ts,
+                    noteSnippet = summary.latestBp?.note?.takeIf { it.isNotBlank() }?.take(40),
                     tintColor = avatarColor,
                     modifier = Modifier.weight(1f),
                 )
@@ -217,9 +240,11 @@ private fun SubjectSummaryCard(
                     label = "Glucose",
                     value = summary.latestGlucose?.let { "${it.valueMgdl.toInt()}" } ?: "—",
                     unit = if (summary.latestGlucose != null) "mg/dL" else null,
-                    badge = summary.latestGlucose?.let { glucoseLabel(it.valueMgdl) },
-                    badgeColor = summary.latestGlucose?.let { glucoseColor(it.valueMgdl) },
+                    badge = summary.latestGlucose?.let { glucoseLabel(it.valueMgdl, it.mealContext) },
+                    badgeColor = summary.latestGlucose?.let { glucoseColor(it.valueMgdl, it.mealContext) },
                     time = summary.latestGlucose?.ts,
+                    subtitle = summary.latestGlucose?.let { mealContextLabel(it.mealContext) },
+                    noteSnippet = summary.latestGlucose?.note?.takeIf { it.isNotBlank() }?.take(40),
                     tintColor = avatarColor,
                     modifier = Modifier.weight(1f),
                 )
@@ -278,6 +303,8 @@ private fun ReadingTile(
     badgeColor: Color?,
     time: Long?,
     tintColor: Color,
+    subtitle: String? = null,
+    noteSnippet: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val a11yDesc = buildString {
@@ -320,6 +347,24 @@ private fun ReadingTile(
             if (badge != null && badgeColor != null) {
                 Spacer(Modifier.height(4.dp))
                 ClinicalBadge(label = badge, color = badgeColor)
+            }
+            subtitle?.let {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            noteSnippet?.let {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
             }
             time?.let {
                 Spacer(Modifier.height(2.dp))
