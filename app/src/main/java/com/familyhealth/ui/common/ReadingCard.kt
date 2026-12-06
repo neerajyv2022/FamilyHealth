@@ -124,8 +124,8 @@ fun BpReadingCard(reading: BpReadingEntity, modifier: Modifier = Modifier) {
 
 @Composable
 fun GlucoseReadingCard(reading: GlucoseReadingEntity, modifier: Modifier = Modifier) {
-    val bandColor = glucoseColor(reading.valueMgdl)
-    val label = glucoseLabel(reading.valueMgdl)
+    val bandColor = glucoseColor(reading.valueMgdl, reading.mealContext)
+    val label = glucoseLabel(reading.valueMgdl, reading.mealContext)
     val a11yDesc = "Blood glucose ${reading.valueMgdl.toInt()} milligrams per deciliter, " +
         "$label, ${mealContextLabel(reading.mealContext)}"
     Card(

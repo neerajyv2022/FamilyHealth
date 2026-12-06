@@ -108,6 +108,7 @@ fun LoginScreen(
                 onValueChange = vm::onEmailChange,
                 label = { Text("Email") },
                 singleLine = true,
+                textStyle = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurface),
                 shape = RoundedCornerShape(12.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth(),
@@ -118,11 +119,29 @@ fun LoginScreen(
                 onValueChange = vm::onPasswordChange,
                 label = { Text("Password") },
                 singleLine = true,
+                textStyle = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurface),
                 shape = RoundedCornerShape(12.dp),
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            if (selectedTab == 0) {
+                TextButton(
+                    onClick = vm::sendPasswordResetEmail,
+                    enabled = !state.passwordResetLoading,
+                    modifier = Modifier.align(Alignment.End),
+                ) {
+                    if (state.passwordResetLoading) {
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Text("Forgot password?")
+                    }
+                }
+                state.passwordResetMessage?.let { message ->
+                    Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                }
+            }
 
             state.error?.let { err ->
                 Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)

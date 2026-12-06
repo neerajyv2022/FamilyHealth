@@ -73,14 +73,14 @@ Nobody marks their own work complete.
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| S3-03 | Add GET endpoints to FamilyHealthApi + downstream seed on login | Android Developer | Architect | review | HIGH â€” server restore implemented; commit 7cb9150 |
-| S3-04 | Add periodic WorkManager sync + fix WORK_NAME policy inconsistency | Android Developer | Architect | review | HIGH â€” 15-minute periodic sync and KEEP one-time policy implemented |
-| S3-05 | Individual mode empty state copy in DashboardScreen | UI/UX Engineer | Architect | backlog | LOW â€” hardcoded "No family members yet" wrong for individual users |
-| S3-06 | Family dashboard individual-first screen pass | UI/UX Engineer | Architect | backlog | HIGH â€” title hardcoded "Family Health"; invite/manage shown for individual users; no pull-to-refresh |
-| S3-07 | Backend: add meal-context filter to GET /trends/glucose | Backend Engineer | Architect | backlog | MEDIUM â€” glucose trends mix all meal contexts; clinically misleading |
-| S3-08 | Android: glucose meal-context filter chip in TrendsScreen | UI/UX Engineer | Architect | backlog | MEDIUM â€” depends on S3-07; All/Fasting/Post-Meal filter chips above glucose chart |
-| S3-09 | Fasting/Post-Meal primary toggle in GlucoseEntryScreen | UI/UX Engineer | Architect | backlog | MEDIUM â€” 5-chip 2-row layout; Fasting+Post-Meal should be a prominent segmented toggle |
-| S3-10 | Reading type labels: glucose context in dashboard tile + meal-aware clinical classification | UI/UX Engineer | Architect | backlog | HIGH â€” glucoseColor/glucoseLabel use fasting thresholds for all readings (clinical bug); dashboard tile shows no meal context |
+| S3-03 | Add GET endpoints to FamilyHealthApi + downstream seed on login | Android Developer | Architect | review | HIGH — server restore implemented; commit 7cb9150 |
+| S3-04 | Add periodic WorkManager sync + fix WORK_NAME policy inconsistency | Android Developer | Architect | review | HIGH — 15-minute periodic sync and KEEP one-time policy implemented |
+| S3-05 | Individual mode empty state copy in DashboardScreen | UI/UX Engineer | Architect | review | d35ce20 — Person icon + individual copy; ViewModel isIndividual preservation fix |
+| S3-06 | Family dashboard individual-first screen pass | UI/UX Engineer | Architect | review | dfc2f78 — title adapts; invite/manage hidden for individual; PullToRefreshBox wired |
+| S3-07 | Backend: add meal-context filter to GET /trends/glucose | Backend Engineer | Architect | backlog | MEDIUM — glucose trends mix all meal contexts; clinically misleading |
+| S3-08 | Android: glucose meal-context filter chip in TrendsScreen | UI/UX Engineer | Architect | review | FilterChip row All/Fasting/Post-Meal above glucose chart; ViewModel glucoseMealFilter state + setGlucoseMealFilter; API mealContext param |
+| S3-09 | Fasting/Post-Meal primary toggle in GlucoseEntryScreen | UI/UX Engineer | Architect | review | 7daff72 — SegmentedButton Fasting/Post-Meal + secondary chips for other contexts |
+| S3-10 | Reading type labels: glucose context in dashboard tile + meal-aware clinical classification | UI/UX Engineer | Architect | review | b3423bd — meal-aware glucoseColor/glucoseLabel; subtitle + note on dashboard tile |
 
 ## Iteration Log
 | # | Ticket | Agent | Validator | Result | Tokens | Duration | Notes |
@@ -97,3 +97,4 @@ Nobody marks their own work complete.
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
 | R-01 | Configure production API, release signing, Firebase verification, and release APK | Android Developer | Architect | active | Production URL and signing configured; assembleRelease blocked because app/google-services.json is absent, so Firebase project ID and APK remain unverified/unbuilt |
+

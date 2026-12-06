@@ -20,6 +20,8 @@ data class LoginUiState(
     val email: String = "",
     val password: String = "",
     val loading: Boolean = false,
+    val passwordResetMessage: String? = null,
+    val passwordResetLoading: Boolean = false,
     val error: String? = null,
     val loggedIn: Boolean = false,
     val needsOnboarding: Boolean = false,
@@ -43,6 +45,26 @@ class LoginViewModel @Inject constructor(
 
     fun onEmailChange(v: String) = _state.update { it.copy(email = v, error = null) }
     fun onPasswordChange(v: String) = _state.update { it.copy(password = v, error = null) }
+
+    fun sendPasswordResetEmail() {
+        val email = _state.value.email.trim()
+        if (email.isBlank()) {
+            _state.update { it.copy(error = "Enter your email address first.", passwordResetMessage = null) }
+            return
+        }
+
+        viewModelScope.launch {
+            _state.update { it.copy(passwordResetLoading = true, error = null, passwordResetMessage = null) }
+            try {
+                auth.sendPasswordResetEmail(email).await()
+                _state.update {
+                    it.copy(passwordResetLoading = false, passwordResetMessage = "Password reset email sent.")
+                }
+            } catch (e: Exception) {
+                _state.update { it.copy(passwordResetLoading = false, error = e.message) }
+            }
+        }
+    }
 
     fun signIn() {
         viewModelScope.launch {
