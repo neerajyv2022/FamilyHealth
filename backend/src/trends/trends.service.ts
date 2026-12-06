@@ -14,6 +14,14 @@ export enum TrendRange {
   Year = 'year',
 }
 
+const GLUCOSE_MEAL_CONTEXTS = new Set([
+  'fasting',
+  'pre_meal',
+  'post_meal',
+  'random',
+  'bedtime',
+]);
+
 export interface BpTrendPoint {
   bucket: string;
   avgSystolic: number;
@@ -140,10 +148,18 @@ export class TrendsService {
     subjectId: string,
     householdId: string,
     range: TrendRange,
+    mealContext?: string,
   ): Promise<GlucoseTrendPoint[]> {
     await this.assertOwnership(subjectId, householdId);
+    if (mealContext && !GLUCOSE_MEAL_CONTEXTS.has(mealContext)) return [];
 
     if (range === TrendRange.Week) {
+      const params: unknown[] = [subjectId, '7 days'];
+      let mealContextClause = '';
+      if (mealContext) {
+        params.push(mealContext);
+        mealContextClause = 'AND meal_context = $3';
+      }
       const rows: Array<Record<string, unknown>> =
         await this.dataSource.query(
           `SELECT
@@ -155,10 +171,11 @@ export class TrendsService {
             COUNT(*)                              AS reading_count
           FROM glucose_readings
           WHERE subject_id = $1
-            AND ts >= NOW() - INTERVAL '7 days'
+            AND ts >= NOW() - $2::interval
+            ${mealContextClause}
           GROUP BY bucket, meal_context
           ORDER BY bucket ASC, meal_context ASC`,
-          [subjectId],
+          params,
         );
       return rows.map((r) => this.mapGlucoseRow(r));
     }
@@ -170,6 +187,12 @@ export class TrendsService {
       [TrendRange.Year]: '365 days',
     };
     const interval = intervalMap[range];
+    const params: unknown[] = [subjectId, interval];
+    let mealContextClause = '';
+    if (mealContext) {
+      params.push(mealContext);
+      mealContextClause = 'AND meal_context = $3';
+    }
 
     const rows: Array<Record<string, unknown>> = await this.dataSource.query(
       `SELECT
@@ -183,6 +206,7 @@ export class TrendsService {
        WHERE subject_id = $1
          AND bucket >= NOW() - $2::interval
          AND bucket < date_trunc('day', NOW())
+         ${mealContextClause}
 
        UNION ALL
 
@@ -196,11 +220,12 @@ export class TrendsService {
        FROM glucose_readings
        WHERE subject_id = $1
          AND ts >= date_trunc('day', NOW())
+         ${mealContextClause}
        GROUP BY 1, meal_context
        HAVING COUNT(*) > 0
 
        ORDER BY bucket ASC, meal_context ASC`,
-      [subjectId, interval],
+      params,
     );
 
     return rows.map((r) => this.mapGlucoseRow(r));

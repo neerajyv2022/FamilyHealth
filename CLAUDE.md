@@ -3,11 +3,16 @@
 ## MANDATORY: Read Before ANY Work
 Read these files in this exact order before doing anything:
 1. **CONSTITUTION.md** — supreme rules, cannot be overridden
-2. **COMMS_PROTOCOL.md** — how to communicate and log messages
-3. **comms-log/<today's date>.md** — read today's log for context on what other agents have done
-4. **DELIVERY_PHASES.md** — the current sprint, YOUR assigned tickets, and ticket states
-5. **HEALTH_UI_GUIDELINES.md** — (UI/UX agent only) clinical design reference
-6. **CHIEF_OF_STAFF.md** — (Chief of Staff only) full operating manual, current state, lessons learned
+2. **Your role file** — read the one that matches your role:
+   - `CHIEF_OF_STAFF.md` — Chief of Staff (Grok)
+   - `ANDROID_DEV.md` — Android Developer (Codex)
+   - `BACKEND_ENGINEER.md` — Backend Engineer (Codex)
+   - `CLOUD_SRE.md` — Cloud SRE (Grok/Claude)
+   - `UI_UX_ENGINEER.md` — UI/UX Engineer (Codex)
+   - `ARCHITECT.md` — Architect (Claude)
+3. **COMMS_PROTOCOL.md** — how to communicate and log messages
+4. **comms-log/<today's date>.md** — read today's log for context on what other agents have done
+5. **DELIVERY_PHASES.md** — the current sprint, YOUR assigned tickets, and ticket states
 
 ## Workflow
 All work follows this sequence:

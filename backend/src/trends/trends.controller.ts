@@ -33,7 +33,8 @@ export class TrendsController {
     @HouseholdId() householdId: string,
     @Query('range', new DefaultValuePipe(TrendRange.Month), new ParseEnumPipe(TrendRange))
     range: TrendRange,
+    @Query('mealContext') mealContext?: string,
   ) {
-    return this.service.getGlucoseTrend(subjectId, householdId, range);
+    return this.service.getGlucoseTrend(subjectId, householdId, range, mealContext);
   }
 }
