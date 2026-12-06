@@ -37,6 +37,15 @@ import java.util.*
 
 private val relTimeFmt = SimpleDateFormat("h:mm a", Locale.getDefault())
 
+private fun mealContextLabel(key: String): String = when (key) {
+    "fasting"   -> "Fasting"
+    "pre_meal"  -> "Pre-meal"
+    "post_meal" -> "Post-meal"
+    "random"    -> "Random"
+    "bedtime"   -> "Bedtime"
+    else        -> key
+}
+
 private val avatarColors = listOf(
     Color(0xFF7B61FF),
     Color(0xFFFF6B9D),
@@ -223,6 +232,7 @@ private fun SubjectSummaryCard(
                     badge = summary.latestBp?.let { bpLabel(it.systolic, it.diastolic) },
                     badgeColor = summary.latestBp?.let { bpColor(it.systolic, it.diastolic) },
                     time = summary.latestBp?.ts,
+                    noteSnippet = summary.latestBp?.note?.takeIf { it.isNotBlank() }?.take(40),
                     tintColor = avatarColor,
                     modifier = Modifier.weight(1f),
                 )
@@ -230,9 +240,11 @@ private fun SubjectSummaryCard(
                     label = "Glucose",
                     value = summary.latestGlucose?.let { "${it.valueMgdl.toInt()}" } ?: "—",
                     unit = if (summary.latestGlucose != null) "mg/dL" else null,
-                    badge = summary.latestGlucose?.let { glucoseLabel(it.valueMgdl) },
-                    badgeColor = summary.latestGlucose?.let { glucoseColor(it.valueMgdl) },
+                    badge = summary.latestGlucose?.let { glucoseLabel(it.valueMgdl, it.mealContext) },
+                    badgeColor = summary.latestGlucose?.let { glucoseColor(it.valueMgdl, it.mealContext) },
                     time = summary.latestGlucose?.ts,
+                    subtitle = summary.latestGlucose?.let { mealContextLabel(it.mealContext) },
+                    noteSnippet = summary.latestGlucose?.note?.takeIf { it.isNotBlank() }?.take(40),
                     tintColor = avatarColor,
                     modifier = Modifier.weight(1f),
                 )
@@ -291,6 +303,8 @@ private fun ReadingTile(
     badgeColor: Color?,
     time: Long?,
     tintColor: Color,
+    subtitle: String? = null,
+    noteSnippet: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val a11yDesc = buildString {
@@ -333,6 +347,24 @@ private fun ReadingTile(
             if (badge != null && badgeColor != null) {
                 Spacer(Modifier.height(4.dp))
                 ClinicalBadge(label = badge, color = badgeColor)
+            }
+            subtitle?.let {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            noteSnippet?.let {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
             }
             time?.let {
                 Spacer(Modifier.height(2.dp))
