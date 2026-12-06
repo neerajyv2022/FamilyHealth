@@ -50,7 +50,7 @@ android {
         }
         release {
             isMinifyEnabled = true
-            buildConfigField("String", "API_BASE_URL", "\"https://familyhealth-api.up.railway.app/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://api-production-0a72710e.up.railway.app/\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
