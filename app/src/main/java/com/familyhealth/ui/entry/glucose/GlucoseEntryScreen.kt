@@ -16,7 +16,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.familyhealth.domain.model.MealContext
 import com.familyhealth.ui.common.DateTimePicker
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,28 +80,29 @@ fun GlucoseEntryScreen(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
-                // Two rows to fit all 5 options on narrow screens
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    MealContext.entries.take(3).forEach { mc ->
-                        FilterChip(
-                            selected = state.mealContext == mc.key,
-                            onClick = { vm.onMealContextChange(mc.key) },
-                            label = { Text(mc.label) },
+                // Primary toggle: Fasting | Post-Meal (the two ADA reference contexts)
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    listOf("fasting" to "Fasting", "post_meal" to "Post-Meal").forEachIndexed { index, (key, label) ->
+                        SegmentedButton(
+                            selected = state.mealContext == key,
+                            onClick = { vm.onMealContextChange(key) },
+                            shape = SegmentedButtonDefaults.itemShape(index, 2),
+                            label = { Text(label) },
                         )
                     }
                 }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    MealContext.entries.drop(3).forEach { mc ->
+                // Secondary chips: other contexts
+                Text(
+                    "Other",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("pre_meal" to "Pre-Meal", "random" to "Random", "bedtime" to "Bedtime").forEach { (key, label) ->
                         FilterChip(
-                            selected = state.mealContext == mc.key,
-                            onClick = { vm.onMealContextChange(mc.key) },
-                            label = { Text(mc.label) },
+                            selected = state.mealContext == key,
+                            onClick = { vm.onMealContextChange(if (state.mealContext == key) null else key) },
+                            label = { Text(label) },
                         )
                     }
                 }

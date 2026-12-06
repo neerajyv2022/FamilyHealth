@@ -34,7 +34,7 @@ class GlucoseEntryViewModel @Inject constructor(
         _state.update { it.copy(value = v, valueError = err) }
     }
 
-    fun onMealContextChange(v: String) = _state.update { it.copy(mealContext = v) }
+    fun onMealContextChange(v: String?) = _state.update { it.copy(mealContext = v) }
     fun onNoteChange(v: String) = _state.update { it.copy(note = v) }
     fun onTsChange(ts: Long) = _state.update { it.copy(ts = ts) }
 
