@@ -12,6 +12,7 @@ import com.familyhealth.domain.model.Subject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class SubjectSummary(
@@ -24,6 +25,7 @@ data class DashboardUiState(
     val summaries: List<SubjectSummary> = emptyList(),
     val loading: Boolean = true,
     val isIndividual: Boolean = false,
+    val isRefreshing: Boolean = false,
 )
 
 @HiltViewModel
@@ -41,6 +43,17 @@ class DashboardViewModel @Inject constructor(
 
     init {
         observeSummaries()
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            _state.update { it.copy(isRefreshing = true) }
+            try {
+                // S3-03: seedFromServer() calls go here once S3-03 is merged
+            } finally {
+                _state.update { it.copy(isRefreshing = false) }
+            }
+        }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

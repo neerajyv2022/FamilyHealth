@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,15 +78,17 @@ fun DashboardScreen(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text("Family Health", fontWeight = FontWeight.Bold)
+                        Text(if (state.isIndividual) "My Health" else "Family Health", fontWeight = FontWeight.Bold)
                     }
                 },
                 actions = {
-                    IconButton(onClick = onInvite) {
-                        Icon(Icons.Default.PersonAdd, contentDescription = "Invite family member")
-                    }
-                    IconButton(onClick = onManageMembers) {
-                        Icon(Icons.Default.Group, contentDescription = "Manage members")
+                    if (!state.isIndividual) {
+                        IconButton(onClick = onInvite) {
+                            Icon(Icons.Default.PersonAdd, contentDescription = "Invite family member")
+                        }
+                        IconButton(onClick = onManageMembers) {
+                            Icon(Icons.Default.Group, contentDescription = "Manage members")
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -103,48 +106,54 @@ fun DashboardScreen(
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
-        when {
-            state.loading -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        PullToRefreshBox(
+            isRefreshing = state.isRefreshing,
+            onRefresh = vm::refresh,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            when {
+                state.loading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
                 }
-            }
-            state.summaries.isEmpty() -> {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    EmptyState(
-                        icon = if (state.isIndividual) Icons.Default.Person else Icons.Default.GroupAdd,
-                        message = if (state.isIndividual)
-                            "No profile yet.\nTap + to set up your health profile."
-                        else
-                            "No family members yet.\nTap + to add the first profile.",
-                        ctaLabel = if (state.isIndividual) "Set Up Profile" else "Add Member",
-                        onCta = onAddSubject,
-                    )
-                }
-            }
-            else -> {
-                LazyColumn(
-                    contentPadding = padding,
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                ) {
-                    item { Spacer(Modifier.height(4.dp)) }
-                    itemsIndexed(state.summaries, key = { _, s -> s.subject.id }) { index, summary ->
-                        SubjectSummaryCard(
-                            summary = summary,
-                            avatarColor = avatarColors[index % avatarColors.size],
-                            onLogBp = { onLogBp(summary.subject.id) },
-                            onLogGlucose = { onLogGlucose(summary.subject.id) },
-                            onViewTrends = { onViewTrends(summary.subject.id) },
-                            onTapCard = { onViewHistory(summary.subject.id, summary.subject.name) },
+                state.summaries.isEmpty() -> {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(padding),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        EmptyState(
+                            icon = if (state.isIndividual) Icons.Default.Person else Icons.Default.GroupAdd,
+                            message = if (state.isIndividual)
+                                "No profile yet.\nTap + to set up your health profile."
+                            else
+                                "No family members yet.\nTap + to add the first profile.",
+                            ctaLabel = if (state.isIndividual) "Set Up Profile" else "Add Member",
+                            onCta = onAddSubject,
                         )
                     }
-                    item { Spacer(Modifier.height(80.dp)) }
+                }
+                else -> {
+                    LazyColumn(
+                        contentPadding = padding,
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    ) {
+                        item { Spacer(Modifier.height(4.dp)) }
+                        itemsIndexed(state.summaries, key = { _, s -> s.subject.id }) { index, summary ->
+                            SubjectSummaryCard(
+                                summary = summary,
+                                avatarColor = avatarColors[index % avatarColors.size],
+                                onLogBp = { onLogBp(summary.subject.id) },
+                                onLogGlucose = { onLogGlucose(summary.subject.id) },
+                                onViewTrends = { onViewTrends(summary.subject.id) },
+                                onTapCard = { onViewHistory(summary.subject.id, summary.subject.name) },
+                            )
+                        }
+                        item { Spacer(Modifier.height(80.dp)) }
+                    }
                 }
             }
         }
