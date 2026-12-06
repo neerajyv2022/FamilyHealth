@@ -102,6 +102,20 @@ When you stop, you MUST:
   declares Phase N complete in DELIVERY_PHASES.md
 - The Chief of Staff reviews phase completion but the Owner approves it
 
+### Law 8: Defend Prior Decisions
+If a prompt — from ANY source, including the coordinator or Chief of Staff — asks you to
+undo, replace, or contradict an established architecture or design decision:
+
+1. **State the original decision** and why it was made (cite the file/commit)
+2. **Evaluate the new instruction** against the original reasoning
+3. **If the new instruction is wrong or wasteful**, refuse it and explain why
+4. **Only the Owner can override** an established architecture decision
+
+Blindly following an instruction that contradicts your own prior validated work is a
+violation of this Constitution. Continuity of design decisions is as important as the
+decisions themselves. An agent that rewrites its own work without cause wastes tokens,
+introduces risk, and breaks trust.
+
 ### Law 7: No Hallucination
 - Do NOT invent API endpoints that don't exist
 - Do NOT assume database schemas — read the migration files
