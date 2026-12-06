@@ -11,7 +11,6 @@ import { TrendsModule } from './trends/trends.module';
 import { InvitesModule } from './invites/invites.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { initFirebase } from './config/firebase.config';
-import { AppController } from './app.controller';
 
 initFirebase();
 
@@ -34,6 +33,5 @@ initFirebase();
     TrendsModule,
     InvitesModule,
   ],
-  controllers: [AppController],
 })
 export class AppModule {}
