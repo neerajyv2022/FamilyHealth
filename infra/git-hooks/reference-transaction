@@ -1,0 +1,54 @@
+#!/bin/sh
+# GOV-02: guard the base branch at the ref level.
+#
+# Git calls this hook for EVERY ref update: commit, merge, reset, pull, update-ref,
+# branch -f. --no-verify does not skip it. In the "prepared" state a non-zero exit
+# aborts the whole transaction, so base never moves.
+#
+# Base may move only to a commit that:
+#   1. equals the current tip of refs/heads/staging, and
+#   2. has a GOV-01 pass marker at <git-common-dir>/fh-gate/<sha>.
+# Base may never be deleted.
+#
+# Owner-only emergency override: FH_OWNER=1 (banned for agents, Constitution Law 1b).
+
+[ "$1" = "prepared" ] || exit 0
+
+BASE_REF="refs/heads/claude/tech-stack-design-plan-h0echv"
+STAGING_REF="refs/heads/staging"
+ZERO="0000000000000000000000000000000000000000"
+
+status=0
+while read -r old new ref; do
+  [ "$ref" = "$BASE_REF" ] || continue
+  [ "$old" = "$new" ] && continue   # no-op update (e.g. `git reset --hard` to the same commit)
+
+  if [ "$FH_OWNER" = "1" ]; then
+    echo "fh-guard: FH_OWNER=1 override: base $old -> $new. Log it in comms-log." >&2
+    continue
+  fi
+
+  if [ "$new" = "$ZERO" ]; then
+    echo "fh-guard: REFUSED: deleting the base branch." >&2
+    status=1; continue
+  fi
+
+  staging=$(git rev-parse -q --verify "$STAGING_REF" 2>/dev/null)
+  if [ "$new" != "$staging" ]; then
+    echo "fh-guard: REFUSED: base may only move to the staging tip." >&2
+    echo "fh-guard:   requested $new" >&2
+    echo "fh-guard:   staging   ${staging:-<missing>}" >&2
+    echo "fh-guard:   Merge into staging, run infra/integration-test.ps1 there, then fast-forward base to staging." >&2
+    status=1; continue
+  fi
+
+  common=$(git rev-parse --git-common-dir)
+  if [ ! -f "$common/fh-gate/$new" ]; then
+    echo "fh-guard: REFUSED: no GOV-01 pass marker for $new" >&2
+    echo "fh-guard:   expected $common/fh-gate/$new" >&2
+    echo "fh-guard:   Run infra/integration-test.ps1 on staging at this commit." >&2
+    status=1; continue
+  fi
+done
+
+exit $status

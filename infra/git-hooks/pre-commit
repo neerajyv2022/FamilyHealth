@@ -1,0 +1,35 @@
+#!/bin/sh
+# GOV-02: commit-time guards. Also run for merge commits through pre-merge-commit.
+#
+#  - No commits on the base branch. Base only fast-forwards to staging
+#    (the reference-transaction hook enforces that at the ref level).
+#  - comms-log/ is append-only: refuse any staged line deletion (the 42df6db pattern).
+#  - CONSTITUTION.md: Owner only (FH_OWNER=1).
+#
+# `git commit --no-verify` skips this hook. Constitution Law 1b bans --no-verify for agents.
+
+BASE_BRANCH="claude/tech-stack-design-plan-h0echv"
+branch=$(git symbolic-ref --short -q HEAD)
+fail=0
+
+if [ "$branch" = "$BASE_BRANCH" ] && [ "$FH_OWNER" != "1" ]; then
+  echo "fh-guard: REFUSED: direct commit on base ($BASE_BRANCH)." >&2
+  echo "fh-guard:   Commit on your agent branch. CoS merges it to staging, and base fast-forwards to staging after GOV-01 passes." >&2
+  fail=1
+fi
+
+# Append-only comms-log: any deleted line (including an edited line) is refused.
+deleted=$(git diff --cached --numstat --no-renames -- comms-log/ | awk '$2 != "-" && $2 > 0 { print $3 " (" $2 " lines)" }')
+if [ -n "$deleted" ]; then
+  echo "fh-guard: REFUSED: comms-log is append-only. These staged changes delete lines:" >&2
+  echo "$deleted" | sed 's/^/fh-guard:   /' >&2
+  echo "fh-guard:   Append a correction entry instead of editing or removing an old one." >&2
+  fail=1
+fi
+
+if ! git diff --cached --quiet -- CONSTITUTION.md && [ "$FH_OWNER" != "1" ]; then
+  echo "fh-guard: REFUSED: CONSTITUTION.md is Owner-only (Law 3). Put proposals in a draft file." >&2
+  fail=1
+fi
+
+exit $fail

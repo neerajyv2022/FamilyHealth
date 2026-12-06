@@ -1,0 +1,2 @@
+# GOV-02: hooks run under sh; CRLF breaks them.
+infra/git-hooks/* text eol=lf
