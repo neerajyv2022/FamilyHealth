@@ -1,2 +1,5 @@
 # GOV-02: hooks run under sh; CRLF breaks them.
 infra/git-hooks/* text eol=lf
+
+# GOV-04: comms-log is append-only. Union merge keeps both sides' lines and never drops entries.
+comms-log/** merge=union

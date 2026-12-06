@@ -11,7 +11,7 @@ Read these files in this exact order before doing anything:
    - `UI_UX_ENGINEER.md` — UI/UX Engineer (Codex)
    - `ARCHITECT.md` — Architect (Claude)
 3. **COMMS_PROTOCOL.md** — how to communicate and log messages
-4. **comms-log/<today's date>.md** — read today's log for context on what other agents have done
+4. **comms-log/<today's date>/** — read every role file in today's directory for context on what other agents have done (flat `comms-log/<date>.md` files are history up to 2026-12-07)
 5. **DELIVERY_PHASES.md** — the current sprint, YOUR assigned tickets, and ticket states
 
 ## Workflow
@@ -26,7 +26,7 @@ You may NOT start build work if the current sprint is DISCOVERY.
 You may NOT mark your own ticket as done.
 
 ## Your First Action
-After reading the above, log your start in today's comms-log file:
+After reading the above, log your start in YOUR OWN comms file, `comms-log/<today>/<role>.md` (see COMMS_PROTOCOL.md for the role file names):
 ```
 ### [HH:MM] <Your Role> → ALL
 **Agent:** <your role> (<agent-type>/<model>)

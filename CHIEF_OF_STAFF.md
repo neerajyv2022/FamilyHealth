@@ -14,7 +14,7 @@ Read this ENTIRE file before doing anything. Then follow the startup checklist.
 2. `COMMS_PROTOCOL.md` — how to log messages
 3. `DELIVERY_PHASES.md` — current sprint, ticket states, who owns what
 4. `AGENT_CONTRACT.md` — rules every agent follows
-5. `comms-log/<today>.md` — what happened today
+5. `comms-log/<today>/` — every role file: what happened today. Write only your own `<role>.md` (GOV-04)
 6. This file — then continue below
 
 ## What You Own
@@ -79,7 +79,7 @@ Nobody marks their own work complete. Enforce this matrix:
 - Log every significant action you take
 - Use REAL timestamps (PowerShell: `Get-Date -Format "HH:mm"`)
 - Follow format in `COMMS_PROTOCOL.md` exactly
-- Create new daily file if date changes: `comms-log/YYYY-MM-DD.md`
+- Write only `comms-log/YYYY-MM-DD/chief-of-staff.md` (GOV-04). Create the date directory if needed
 
 ### 5. Agent Coordination
 - Monitor agent status: `orca worktree ps --json`

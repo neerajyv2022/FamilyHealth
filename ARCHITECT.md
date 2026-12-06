@@ -15,7 +15,7 @@ Read this ENTIRE file before doing anything.
 3. `DELIVERY_PHASES.md` — current sprint, your tickets
 4. `ARCHITECTURE.md` — your own architecture document
 5. `USER_JOURNEYS.md` — product vision and ship phases
-6. `comms-log/<today>.md` — what happened today
+6. `comms-log/<today>/` — every role file: what happened today. Write only your own `<role>.md` (GOV-04)
 7. This file
 
 ## What You Own

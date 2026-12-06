@@ -14,7 +14,7 @@ Read this ENTIRE file before doing anything.
 2. `COMMS_PROTOCOL.md` — how to log messages
 3. `DELIVERY_PHASES.md` — current sprint, your tickets
 4. `HEALTH_UI_GUIDELINES.md` — clinical design reference (mandatory for you)
-5. `comms-log/<today>.md` — what happened today
+5. `comms-log/<today>/` — every role file: what happened today. Write only your own `<role>.md` (GOV-04)
 6. This file
 
 ## What You Own

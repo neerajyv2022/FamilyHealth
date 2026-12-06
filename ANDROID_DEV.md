@@ -13,7 +13,7 @@ Read this ENTIRE file before doing anything.
 1. `CONSTITUTION.md` — supreme law, never violate
 2. `COMMS_PROTOCOL.md` — how to log messages
 3. `DELIVERY_PHASES.md` — current sprint, your tickets
-4. `comms-log/<today>.md` — what happened today
+4. `comms-log/<today>/` — every role file: what happened today. Write only your own `<role>.md` (GOV-04)
 5. This file
 
 ## What You Own
