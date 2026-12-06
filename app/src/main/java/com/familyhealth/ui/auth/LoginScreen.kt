@@ -126,6 +126,23 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            if (selectedTab == 0) {
+                TextButton(
+                    onClick = vm::sendPasswordResetEmail,
+                    enabled = !state.passwordResetLoading,
+                    modifier = Modifier.align(Alignment.End),
+                ) {
+                    if (state.passwordResetLoading) {
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Text("Forgot password?")
+                    }
+                }
+                state.passwordResetMessage?.let { message ->
+                    Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
             state.error?.let { err ->
                 Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
