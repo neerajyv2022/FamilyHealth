@@ -156,9 +156,9 @@ Families already track health data informally (WhatsApp groups, paper logs, BP m
 
 ---
 
-## Open Questions for Owner
-1. Which family member persona is YOUR primary user? The coordinator or the individual?
-2. Do you want Android-only MVP or iOS from the start?
-3. Privacy: health data jurisdiction matters — where are your target users? India? US? Global?
-4. The OCR model: build custom or use Google ML Kit's text recognition first?
-5. How many active family members do you envision per household? (Affects DB/sync design)
+## Owner Answers (2026-12-06)
+1. **Primary user:** Whoever logs into the app is the primary user. Dashboard visible to all in that family group. No separate "coordinator" role — everyone is equal.
+2. **Platform:** Android only for MVP.
+3. **Target market:** India-first (Owner is India-based). Global later.
+4. **OCR model:** Use whatever cheap/available option exists (Google ML Kit). Do not build custom.
+5. **Family size:** Mostly individuals. Some will create families of 4-5 members. 2-3 will actively add readings, rest sporadically. Design for the individual first, family as an add-on.
