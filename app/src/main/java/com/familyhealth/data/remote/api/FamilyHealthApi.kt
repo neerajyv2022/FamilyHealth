@@ -9,6 +9,9 @@ import com.familyhealth.data.remote.dto.CreateSubjectRequest
 import com.familyhealth.data.remote.dto.InvitePreviewResponse
 import com.familyhealth.data.remote.dto.RegisterRequest
 import com.familyhealth.data.remote.dto.RegisterResponse
+import com.familyhealth.data.remote.dto.SubjectResponse
+import com.familyhealth.data.remote.dto.BpReadingResponse
+import com.familyhealth.data.remote.dto.GlucoseReadingResponse
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -25,6 +28,21 @@ interface FamilyHealthApi {
 
     @POST("glucose")
     suspend fun createGlucoseReading(@Body body: CreateGlucoseReadingRequest): Response<Unit>
+
+    @GET("subjects")
+    suspend fun getSubjects(): Response<List<SubjectResponse>>
+
+    @GET("bp/{subjectId}")
+    suspend fun getBpReadings(
+        @Path("subjectId") subjectId: String,
+        @Query("limit") limit: Int = 200,
+    ): Response<List<BpReadingResponse>>
+
+    @GET("glucose/{subjectId}")
+    suspend fun getGlucoseReadings(
+        @Path("subjectId") subjectId: String,
+        @Query("limit") limit: Int = 200,
+    ): Response<List<GlucoseReadingResponse>>
 
     @GET("trends/bp/{subjectId}")
     suspend fun getBpTrend(

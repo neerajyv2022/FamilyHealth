@@ -5,11 +5,13 @@ import androidx.work.WorkManager
 import com.familyhealth.data.local.dao.GlucoseReadingDao
 import com.familyhealth.data.local.entity.GlucoseReadingEntity
 import com.familyhealth.data.local.entity.SyncStatus
+import com.familyhealth.data.remote.api.FamilyHealthApi
 import com.familyhealth.data.sync.SyncWorker
 import com.familyhealth.domain.model.GlucoseReading
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.util.UUID
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,9 +19,30 @@ import javax.inject.Singleton
 class GlucoseRepository @Inject constructor(
     private val dao: GlucoseReadingDao,
     private val workManager: WorkManager,
+    private val api: FamilyHealthApi,
 ) {
     fun observeForSubject(subjectId: String): Flow<List<GlucoseReading>> =
         dao.observeForSubject(subjectId).map { list -> list.map { it.toDomain() } }
+
+    suspend fun seedFromServer(subjectId: String) {
+        val response = api.getGlucoseReadings(subjectId)
+        if (!response.isSuccessful) return
+        response.body().orEmpty().forEach { remote ->
+            dao.insertIfAbsent(
+                GlucoseReadingEntity(
+                    id = remote.id,
+                    subjectId = remote.subjectId,
+                    ts = Instant.parse(remote.ts).toEpochMilli(),
+                    valueMgdl = remote.valueMgdl,
+                    mealContext = remote.mealContext,
+                    source = remote.source,
+                    photoUrl = remote.photoUrl,
+                    note = remote.note,
+                    syncStatus = SyncStatus.SYNCED,
+                )
+            )
+        }
+    }
 
     suspend fun add(
         subjectId: String,
@@ -43,7 +66,7 @@ class GlucoseRepository @Inject constructor(
         dao.insert(entity)
         workManager.enqueueUniqueWork(
             SyncWorker.WORK_NAME,
-            ExistingWorkPolicy.REPLACE,
+            ExistingWorkPolicy.KEEP,
             SyncWorker.buildRequest(),
         )
         return entity.toDomain()
