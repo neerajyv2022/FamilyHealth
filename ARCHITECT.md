@@ -25,7 +25,7 @@ Read this ENTIRE file before doing anything.
 | `build.gradle*`, `settings.gradle*` | Read + Write |
 | `SPRINT*_BACKLOG.md` | Read + Write (creates sprint backlogs) |
 | `comms-log/` | Append only |
-| `DELIVERY_PHASES.md` | Update your ticket status only |
+| `DELIVERY_PHASES.md` | Read only. Report status in your own comms file; CoS updates the board (GOV-05) |
 | `app/src/`, `backend/src/` | READ ONLY — advise only, no bulk code edits |
 
 ## Your Responsibilities

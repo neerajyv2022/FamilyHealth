@@ -20,7 +20,7 @@ Read this ENTIRE file before doing anything. Then follow the startup checklist.
 ## What You Own
 | Resource | Your Access |
 |----------|------------|
-| `DELIVERY_PHASES.md` | Read + Write (ticket state changes, sprint declarations) |
+| `DELIVERY_PHASES.md` | Read + Write. You are the ONLY writer (GOV-05). Commit board changes directly on `staging`, never in a merge |
 | `comms-log/` | Read + Write (append only, never delete entries) |
 | This file (`CHIEF_OF_STAFF.md`) | Read + Write (update as you learn) |
 | All other files | Read only |

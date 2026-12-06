@@ -27,6 +27,30 @@ if [ -n "$deleted" ]; then
   fail=1
 fi
 
+# GOV-05: DELIVERY_PHASES.md has one writer (CoS), in plain commits on staging.
+#  - A plain commit may change the board only on `staging`.
+#  - A merge INTO staging may never change the board (agents' stale copies were
+#    overwriting it: 8a0d401, d35ce20).
+#  - A merge into any other branch may change the board only to base's exact copy
+#    (agents syncing from base).
+if ! git diff --cached --quiet -- DELIVERY_PHASES.md && [ "$FH_OWNER" != "1" ]; then
+  if [ "$FH_IN_MERGE" = "1" ] || git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+    if [ "$branch" = "staging" ]; then
+      echo "fh-guard: REFUSED: this merge into staging changes DELIVERY_PHASES.md." >&2
+      echo "fh-guard:   Run: git checkout HEAD -- DELIVERY_PHASES.md   then commit the merge. Transcribe status in a separate commit." >&2
+      fail=1
+    elif [ "$(git rev-parse -q --verify :DELIVERY_PHASES.md)" != "$(git rev-parse -q --verify "$BASE_BRANCH:DELIVERY_PHASES.md")" ]; then
+      echo "fh-guard: REFUSED: a merge may only set DELIVERY_PHASES.md to base's copy. Only CoS edits the board (GOV-05)." >&2
+      echo "fh-guard:   Run: git checkout $BASE_BRANCH -- DELIVERY_PHASES.md   then commit." >&2
+      fail=1
+    fi
+  elif [ "$branch" != "staging" ]; then
+    echo "fh-guard: REFUSED: DELIVERY_PHASES.md is written only by CoS, on staging (GOV-05)." >&2
+    echo "fh-guard:   Report status in your own comms-log file. Unstage with: git restore --staged DELIVERY_PHASES.md" >&2
+    fail=1
+  fi
+fi
+
 if ! git diff --cached --quiet -- CONSTITUTION.md && [ "$FH_OWNER" != "1" ]; then
   echo "fh-guard: REFUSED: CONSTITUTION.md is Owner-only (Law 3). Put proposals in a draft file." >&2
   fail=1

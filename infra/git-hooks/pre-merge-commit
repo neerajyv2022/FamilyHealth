@@ -1,3 +1,4 @@
 #!/bin/sh
 # GOV-02: a clean merge does not run pre-commit, so run the same checks here.
-exec "$(dirname "$0")/pre-commit" "$@"
+# MERGE_HEAD is not written yet when this hook runs, so flag the merge explicitly.
+FH_IN_MERGE=1 exec "$(dirname "$0")/pre-commit" "$@"

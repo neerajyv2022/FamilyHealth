@@ -22,7 +22,7 @@ Read this ENTIRE file before doing anything.
 | `backend/src/` | Read + Write |
 | `backend/Dockerfile`, `docker-compose.yml` | Read + Write |
 | `comms-log/` | Append only |
-| `DELIVERY_PHASES.md` | Update your ticket status only |
+| `DELIVERY_PHASES.md` | Read only. Report status in your own comms file; CoS updates the board (GOV-05) |
 | `app/src/` | READ ONLY — never modify |
 
 ## Your Responsibilities

@@ -23,7 +23,7 @@ Read this ENTIRE file before doing anything.
 | `app/src/.../ui/` (screens, components, theme, navigation) | Read + Write |
 | `HEALTH_UI_GUIDELINES.md` | Read + Write |
 | `comms-log/` | Append only |
-| `DELIVERY_PHASES.md` | Update your ticket status only |
+| `DELIVERY_PHASES.md` | Read only. Report status in your own comms file; CoS updates the board (GOV-05) |
 | `backend/src/` | READ ONLY — never modify |
 
 ## Your Responsibilities

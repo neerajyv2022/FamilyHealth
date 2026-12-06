@@ -21,25 +21,23 @@ You MUST stop and report when ANY of these is true:
 
 ### How to Report Completion
 When you finish a deliverable or stop:
-1. Update DELIVERY_PHASES.md — change the status to "review" (NOT "done" — only Chief of Staff marks done after integration test)
+1. Log a `review-request` entry in your own comms file. Do NOT edit DELIVERY_PHASES.md: only the Chief of Staff writes it (GOV-05), and only CoS marks done after the integration test
 2. Git commit your work with a clear message describing what changed
 3. Write a summary: what you did, what you changed, what remains, what you are blocked on
 
 ### Integration Test Requirement
 If you are assigned as the integration tester for a sprint (SRE or Backend), you MUST:
-1. Merge all validated branches to the staging branch
-2. Run: `docker-compose down; docker-compose up -d --build`
-3. Wait for NestJS to log "Nest application successfully started"
-4. Verify: `GET /` returns 200
-5. Run: `npm run migration:run` (if DB changes)
-6. Report PASS or FAIL with evidence (logs, error messages)
+1. Work in the `staging` worktree at the commit CoS asks you to test
+2. Run: `powershell -ExecutionPolicy Bypass -File infra/integration-test.ps1` (GOV-01). It runs every Law 1b check on a FRESH database, including the migration count, and the Android release build when `app/` changed
+3. Report PASS or FAIL in your comms file, pasting the `fh-gate/<sha>` marker contents or the failure output
+4. A manual run against your dev DB is not a valid Law 1b test. `GET /health` 200 on its own is not evidence that the DB works
 If ANY check fails, file a P0 bug ticket and BLOCK the merge to base.
 
 ### How to Report Being Blocked
 If you need something from another agent or the coordinator:
 1. Stop working on the blocked item
 2. Move to the next deliverable you CAN work on
-3. Add a note in DELIVERY_PHASES.md under the blocked item
+3. Log a `blocker` entry in your own comms file. CoS records it on the board
 
 ### File Ownership
 | Agent | Owns | Do NOT Touch |
@@ -50,8 +48,8 @@ If you need something from another agent or the coordinator:
 | Cloud SRE | infra/, deploy/, docker-compose*.yml, .env.* | app/src/, backend/src/ |
 | Architect | ARCHITECTURE.md, build.gradle*, settings.gradle* | No bulk code edits |
 | Release | PRIVACY_POLICY.md, DISCLAIMER.md, PLAY_STORE_COMPLIANCE.md | app/src/, backend/src/ |
-| Chief of Staff | DELIVERY_PHASES.md, comms-log/ | app/src/, backend/src/ |
-| ALL | DELIVERY_PHASES.md (update your own rows only), TODO.md (read only) | |
+| Chief of Staff | DELIVERY_PHASES.md (sole writer), comms-log/<date>/chief-of-staff.md | app/src/, backend/src/ |
+| ALL | Your own comms-log/<date>/<role>.md (append only) | DELIVERY_PHASES.md, TODO.md (read only) |
 
 ### Token Conservation
 - Read only the files you need, not the entire codebase

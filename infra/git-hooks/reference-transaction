@@ -42,6 +42,13 @@ while read -r old new ref; do
     status=1; continue
   fi
 
+  # GOV-05: a fast-forward that changes only Markdown (board, comms-log, docs) leaves
+  # the code identical to the current base, so it needs no new GOV-01 run.
+  if [ "$old" != "$ZERO" ] && git merge-base --is-ancestor "$old" "$new" 2>/dev/null; then
+    non_md=$(git diff --name-only "$old" "$new" | grep -v '\.md$')
+    [ -z "$non_md" ] && continue
+  fi
+
   common=$(git rev-parse --git-common-dir)
   if [ ! -f "$common/fh-gate/$new" ]; then
     echo "fh-guard: REFUSED: no GOV-01 pass marker for $new" >&2
