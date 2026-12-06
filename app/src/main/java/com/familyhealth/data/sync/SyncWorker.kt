@@ -19,6 +19,7 @@ import dagger.assisted.AssistedInject
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.TimeUnit
 
 @HiltWorker
 class SyncWorker @AssistedInject constructor(
@@ -136,6 +137,7 @@ class SyncWorker @AssistedInject constructor(
 
     companion object {
         const val WORK_NAME = "SyncWorker"
+        const val PERIODIC_WORK_NAME = "SyncWorkerPeriodic"
 
         fun buildRequest(): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<SyncWorker>()
@@ -145,6 +147,16 @@ class SyncWorker @AssistedInject constructor(
                         .build()
                 )
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
+
+        fun buildPeriodicRequest(): PeriodicWorkRequest =
+            PeriodicWorkRequestBuilder<SyncWorker>(15, TimeUnit.MINUTES)
+                .setConstraints(
+                    Constraints.Builder()
+                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                        .build()
+                )
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                 .build()
     }
 }

@@ -73,8 +73,8 @@ Nobody marks their own work complete.
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| S3-03 | Add GET endpoints to FamilyHealthApi + downstream seed on login | Android Developer | Architect | backlog | HIGH — no server→device restore; GET endpoints exist on backend but absent from Retrofit interface |
-| S3-04 | Add periodic WorkManager sync + fix WORK_NAME policy inconsistency | Android Developer | Architect | backlog | HIGH — PENDING records stuck; BpRepository REPLACE vs SubjectRepository KEEP can cancel in-flight sync |
+| S3-03 | Add GET endpoints to FamilyHealthApi + downstream seed on login | Android Developer | Architect | review | HIGH — server restore implemented; commit 7cb9150 |
+| S3-04 | Add periodic WorkManager sync + fix WORK_NAME policy inconsistency | Android Developer | Architect | review | HIGH — 15-minute periodic sync and KEEP one-time policy implemented |
 | S3-05 | Individual mode empty state copy in DashboardScreen | UI/UX Engineer | Architect | backlog | LOW — hardcoded "No family members yet" wrong for individual users |
 | S3-06 | Family dashboard individual-first screen pass | UI/UX Engineer | Architect | backlog | HIGH — title hardcoded "Family Health"; invite/manage shown for individual users; no pull-to-refresh |
 | S3-07 | Backend: add meal-context filter to GET /trends/glucose | Backend Engineer | Architect | backlog | MEDIUM — glucose trends mix all meal contexts; clinically misleading |

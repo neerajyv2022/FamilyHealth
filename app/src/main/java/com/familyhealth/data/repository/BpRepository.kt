@@ -75,7 +75,7 @@ class BpRepository @Inject constructor(
         dao.insert(entity)
         workManager.enqueueUniqueWork(
             SyncWorker.WORK_NAME,
-            ExistingWorkPolicy.REPLACE,
+            ExistingWorkPolicy.KEEP,
             SyncWorker.buildRequest(),
         )
         return entity.toDomain()
