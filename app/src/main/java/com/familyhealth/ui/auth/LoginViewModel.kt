@@ -3,6 +3,9 @@ package com.familyhealth.ui.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.familyhealth.data.remote.api.FamilyHealthApi
+import com.familyhealth.data.repository.BpRepository
+import com.familyhealth.data.repository.GlucoseRepository
+import com.familyhealth.data.repository.SubjectRepository
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,6 +28,9 @@ data class LoginUiState(
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val api: FamilyHealthApi,
+    private val subjectRepo: SubjectRepository,
+    private val bpRepo: BpRepository,
+    private val glucoseRepo: GlucoseRepository,
 ) : ViewModel() {
 
     private val auth = FirebaseAuth.getInstance()
@@ -44,6 +50,14 @@ class LoginViewModel @Inject constructor(
             try {
                 auth.signInWithEmailAndPassword(_state.value.email, _state.value.password).await()
                 _state.update { it.copy(loading = false, loggedIn = true) }
+                viewModelScope.launch {
+                    runCatching {
+                        subjectRepo.seedFromServer().forEach { subject ->
+                            bpRepo.seedFromServer(subject.id)
+                            glucoseRepo.seedFromServer(subject.id)
+                        }
+                    }
+                }
             } catch (e: Exception) {
                 _state.update { it.copy(loading = false, error = e.message) }
             }

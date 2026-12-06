@@ -19,6 +19,9 @@ interface GlucoseReadingDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(reading: GlucoseReadingEntity)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(reading: GlucoseReadingEntity)
+
     @Query("UPDATE glucose_readings SET syncStatus = :status WHERE id = :id")
     suspend fun updateSyncStatus(id: String, status: SyncStatus)
 }

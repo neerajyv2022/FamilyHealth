@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.familyhealth.data.remote.api.FamilyHealthApi
 import com.familyhealth.data.remote.dto.RegisterRequest
 import com.familyhealth.data.repository.UserPreferencesRepository
+import com.familyhealth.data.repository.BpRepository
+import com.familyhealth.data.repository.GlucoseRepository
+import com.familyhealth.data.repository.SubjectRepository
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +29,9 @@ data class OnboardingUiState(
 class OnboardingViewModel @Inject constructor(
     private val api: FamilyHealthApi,
     private val prefs: UserPreferencesRepository,
+    private val subjectRepo: SubjectRepository,
+    private val bpRepo: BpRepository,
+    private val glucoseRepo: GlucoseRepository,
 ) : ViewModel() {
 
     private val auth = FirebaseAuth.getInstance()
@@ -62,6 +68,14 @@ class OnboardingViewModel @Inject constructor(
                     prefs.householdId = body.householdId
                     prefs.householdType = body.householdType
                     _state.update { it.copy(loading = false, done = true) }
+                    viewModelScope.launch {
+                        runCatching {
+                            subjectRepo.seedFromServer().forEach { subject ->
+                                bpRepo.seedFromServer(subject.id)
+                                glucoseRepo.seedFromServer(subject.id)
+                            }
+                        }
+                    }
                 } else {
                     _state.update { it.copy(loading = false, error = "Registration failed: ${response.code()}") }
                 }

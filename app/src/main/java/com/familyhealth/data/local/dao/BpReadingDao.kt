@@ -19,6 +19,9 @@ interface BpReadingDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(reading: BpReadingEntity)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(reading: BpReadingEntity)
+
     @Query("UPDATE bp_readings SET syncStatus = :status WHERE id = :id")
     suspend fun updateSyncStatus(id: String, status: SyncStatus)
 }

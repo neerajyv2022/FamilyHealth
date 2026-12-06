@@ -16,6 +16,9 @@ interface SubjectDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(subject: SubjectEntity)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(subject: SubjectEntity)
+
     @Update
     suspend fun update(subject: SubjectEntity)
 

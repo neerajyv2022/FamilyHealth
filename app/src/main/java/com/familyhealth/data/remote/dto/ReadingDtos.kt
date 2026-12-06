@@ -1,5 +1,42 @@
 package com.familyhealth.data.remote.dto
 
+import com.google.gson.annotations.SerializedName
+
+data class SubjectResponse(
+    val id: String,
+    @SerializedName(value = "householdId", alternate = ["household_id"]) val householdId: String,
+    val name: String,
+    val dob: String?,
+    val sex: String?,
+    val relation: String?,
+    @SerializedName(value = "avatarUrl", alternate = ["avatar_url"]) val avatarUrl: String?,
+)
+
+data class BpReadingResponse(
+    val id: String,
+    @SerializedName(value = "subjectId", alternate = ["subject_id"]) val subjectId: String,
+    val ts: String,
+    val systolic: Int,
+    val diastolic: Int,
+    val pulse: Int?,
+    val arm: String?,
+    val position: String?,
+    val source: String,
+    @SerializedName(value = "photoUrl", alternate = ["photo_url"]) val photoUrl: String?,
+    val note: String?,
+)
+
+data class GlucoseReadingResponse(
+    val id: String,
+    @SerializedName(value = "subjectId", alternate = ["subject_id"]) val subjectId: String,
+    val ts: String,
+    @SerializedName(value = "valueMgdl", alternate = ["value_mgdl"]) val valueMgdl: Float,
+    @SerializedName(value = "mealContext", alternate = ["meal_context"]) val mealContext: String,
+    val source: String,
+    @SerializedName(value = "photoUrl", alternate = ["photo_url"]) val photoUrl: String?,
+    val note: String?,
+)
+
 data class RegisterRequest(
     val householdName: String,
     val displayName: String,

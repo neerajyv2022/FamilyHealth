@@ -5,6 +5,7 @@ import androidx.work.WorkManager
 import com.familyhealth.data.local.dao.SubjectDao
 import com.familyhealth.data.local.entity.SubjectEntity
 import com.familyhealth.data.local.entity.SyncStatus
+import com.familyhealth.data.remote.api.FamilyHealthApi
 import com.familyhealth.data.sync.SyncWorker
 import com.familyhealth.domain.model.Subject
 import kotlinx.coroutines.flow.Flow
@@ -17,9 +18,28 @@ import javax.inject.Singleton
 class SubjectRepository @Inject constructor(
     private val dao: SubjectDao,
     private val workManager: WorkManager,
+    private val api: FamilyHealthApi,
 ) {
     fun observeAll(): Flow<List<Subject>> =
         dao.observeAll().map { list -> list.map { it.toDomain() } }
+
+    suspend fun seedFromServer(): List<Subject> {
+        val response = api.getSubjects()
+        if (!response.isSuccessful) return emptyList()
+        val subjects = response.body().orEmpty().map { remote ->
+            SubjectEntity(
+                id = remote.id,
+                householdId = remote.householdId,
+                name = remote.name,
+                dob = remote.dob,
+                sex = remote.sex,
+                relation = remote.relation,
+                avatarUrl = remote.avatarUrl,
+                syncStatus = SyncStatus.SYNCED,
+            ).also { dao.insertIfAbsent(it) }
+        }
+        return subjects.map { it.toDomain() }
+    }
 
     suspend fun add(
         name: String,

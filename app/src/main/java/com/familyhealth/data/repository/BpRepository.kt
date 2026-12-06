@@ -5,11 +5,13 @@ import androidx.work.WorkManager
 import com.familyhealth.data.local.dao.BpReadingDao
 import com.familyhealth.data.local.entity.BpReadingEntity
 import com.familyhealth.data.local.entity.SyncStatus
+import com.familyhealth.data.remote.api.FamilyHealthApi
 import com.familyhealth.data.sync.SyncWorker
 import com.familyhealth.domain.model.BpReading
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.util.UUID
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,9 +19,33 @@ import javax.inject.Singleton
 class BpRepository @Inject constructor(
     private val dao: BpReadingDao,
     private val workManager: WorkManager,
+    private val api: FamilyHealthApi,
 ) {
     fun observeForSubject(subjectId: String): Flow<List<BpReading>> =
         dao.observeForSubject(subjectId).map { list -> list.map { it.toDomain() } }
+
+    suspend fun seedFromServer(subjectId: String) {
+        val response = api.getBpReadings(subjectId)
+        if (!response.isSuccessful) return
+        response.body().orEmpty().forEach { remote ->
+            dao.insertIfAbsent(
+                BpReadingEntity(
+                    id = remote.id,
+                    subjectId = remote.subjectId,
+                    ts = Instant.parse(remote.ts).toEpochMilli(),
+                    systolic = remote.systolic,
+                    diastolic = remote.diastolic,
+                    pulse = remote.pulse,
+                    arm = remote.arm,
+                    position = remote.position,
+                    source = remote.source,
+                    photoUrl = remote.photoUrl,
+                    note = remote.note,
+                    syncStatus = SyncStatus.SYNCED,
+                )
+            )
+        }
+    }
 
     suspend fun add(
         subjectId: String,
