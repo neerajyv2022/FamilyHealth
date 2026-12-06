@@ -86,7 +86,7 @@ Nobody marks their own work complete.
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| SRE-01 | Fix Dockerfile migration step + IaC manifest | Cloud SRE | Backend Engineer | active | Dockerfile CMD runs migrations before app start; database.config.ts dist/ paths; MANIFEST.yml |
+| SRE-01 | Fix Dockerfile migration step + IaC manifest | Cloud SRE | Backend Engineer | review | Committed e60bc47; /health 200 confirmed post-deploy; migrations ran on startup |
 
 ## Iteration Log
 | # | Ticket | Agent | Validator | Result | Tokens | Duration | Notes |
