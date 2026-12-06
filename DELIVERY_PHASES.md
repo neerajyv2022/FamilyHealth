@@ -82,6 +82,12 @@ Nobody marks their own work complete.
 | S3-09 | Fasting/Post-Meal primary toggle in GlucoseEntryScreen | UI/UX Engineer | Architect | review | 7daff72 — SegmentedButton Fasting/Post-Meal + secondary chips for other contexts |
 | S3-10 | Reading type labels: glucose context in dashboard tile + meal-aware clinical classification | UI/UX Engineer | Architect | review | b3423bd — meal-aware glucoseColor/glucoseLabel; subtitle + note on dashboard tile |
 
+## Cloud SRE — Railway Deployment Tickets
+
+| ID | Ticket | Agent | Validator | Status | Notes |
+|----|--------|-------|-----------|--------|-------|
+| SRE-01 | Fix Dockerfile migration step + IaC manifest | Cloud SRE | Backend Engineer | active | Dockerfile CMD runs migrations before app start; database.config.ts dist/ paths; MANIFEST.yml |
+
 ## Iteration Log
 | # | Ticket | Agent | Validator | Result | Tokens | Duration | Notes |
 |---|--------|-------|-----------|--------|--------|----------|-------|

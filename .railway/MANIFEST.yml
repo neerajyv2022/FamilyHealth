@@ -1,0 +1,59 @@
+# Railway Infrastructure Manifest — FamilyHealth
+# Project URL: https://railway.com/project/a4d49f3d-34d2-4751-ac8c-7ca95bd2a768
+# Recorded: 2026-12-06
+# Note: .railway/railway.ts documents intent in typed IaC form but uses an incompatible SDK.
+#       This YAML is the authoritative deployed-state record until the SDK supports Railway v3.
+
+project:
+  name: familyhealth
+  id: a4d49f3d-34d2-4751-ac8c-7ca95bd2a768
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg15
+    pinned_digest: sha256:6343bdc87ca132c6b53acb26113a6bad1821d188fa39975a745f32ddd9757634
+    volumes:
+      - mount: /var/lib/postgresql/data
+        name: db-data
+        size_mb: 500
+    env:
+      # Values set directly in Railway dashboard — not stored here
+      POSTGRES_DB: familyhealth        # value: familyhealth
+      POSTGRES_USER: fh_app            # value: fh_app
+      POSTGRES_PASSWORD: <secret>      # set by Owner in Railway dashboard
+      PGDATA: /var/lib/postgresql/data/pgdata
+      RAILWAY_RUN_UID: "0"             # image entrypoint must chown then drop to postgres user
+    networking:
+      # Private hostname only — no public domain, no TCP proxy
+      private: true
+    restart_policy: ON_FAILURE
+    max_retries: 10
+    notes: >
+      TimescaleDB is a deliberate architecture decision (Law 8).
+      Migrations 004 and 005 create continuous aggregates (caggs) for bp_daily and
+      glucose_daily. TrendsService queries these caggs. Do NOT replace with plain Postgres.
+
+  api:
+    source: ./backend          # deployed with: railway up ./backend --path-as-root --service api
+    builder: DOCKERFILE
+    dockerfile: Dockerfile
+    public_domain: api-production-0a72710e.up.railway.app
+    env:
+      DATABASE_URL: <reference>        # Railway template: postgres://${{timescaledb.POSTGRES_USER}}:${{timescaledb.POSTGRES_PASSWORD}}@${{timescaledb.RAILWAY_PRIVATE_DOMAIN}}:5432/${{timescaledb.POSTGRES_DB}}
+      FIREBASE_PROJECT_ID: familyhealth-672a0
+      FIREBASE_SERVICE_ACCOUNT_B64: <secret>   # set by Owner in Railway dashboard
+      NODE_ENV: production
+      # PORT injected by Railway at runtime — do not set here
+    healthcheck:
+      path: /health
+      timeout_seconds: 300
+    restart_policy: ON_FAILURE
+    max_retries: 10
+
+deployment:
+  command: railway up ./backend --path-as-root --service api --detach
+  working_directory: <repo-root>   # C:\Users\neera\AndroidStudioProjects\FamilyHealth
+  migration_strategy: >
+    Dockerfile CMD runs: npx typeorm migration:run -d dist/config/database.config.js
+    before node dist/main.js on every container start. TypeORM tracks executed migrations
+    in the typeorm_migrations table so re-runs are idempotent.
