@@ -86,7 +86,7 @@ Nobody marks their own work complete.
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| SRE-01 | Fix Dockerfile migration step + IaC manifest | Cloud SRE | Backend Engineer | review | Committed e60bc47; /health 200 confirmed post-deploy; migrations ran on startup |
+| SRE-01 | Fix Dockerfile migration step + IaC manifest | Cloud SRE | Backend Engineer | done | e60bc47 via staging 4644283. Law 1b PASS 2026-12-06: Nest started, GET /health 200, migrations no pending on dev compose and on the production CMD |
 
 ## Iteration Log
 | # | Ticket | Agent | Validator | Result | Tokens | Duration | Notes |
@@ -97,3 +97,4 @@ Nobody marks their own work complete.
 | 4 | B-05 | Backend | Architect | APPROVED | — | — | throttler guard on auth + invite |
 | 5 | B-06 | Android Dev | Architect | APPROVED | — | — | 30s OkHttp timeouts |
 | 6 | B-07 | Android Dev | Architect | APPROVED | — | — | 6 ViewModel unit tests |
+| 7 | SRE-01 | Cloud SRE | Chief of Staff | PASS | — | — | Law 1b on staging 4644283, then fast-forward to base |
