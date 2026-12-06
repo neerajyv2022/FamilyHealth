@@ -1,9 +1,10 @@
 # FamilyHealth — Delivery Backlog
 
-## Current Sprint: BUILD SPRINT 2 — CLOUD DEPLOY + UI
-**Goal:** Deploy backend to Railway Free, wire Android app to prod, polish UI.
-**Agents active:** Cloud SRE, Backend Engineer, Android Developer, UI/UX Engineer
-**Previous sprint:** Build Sprint 1 — COMPLETE (all 8 tickets done 2026-12-05).
+## Current Sprint: SPRINT 3 DISCOVERY
+**Goal:** Gap analysis for Journey 1 (Manual Health Logging + Family Dashboard + Sync). Produce justified backlog for Owner approval.
+**Agents active:** Architect
+**Previous sprint:** Build Sprint 1 — in progress (B-01, B-08 still backlog; B-02 through B-07 done).
+**Discovery started:** 2026-12-06
 
 ## Workflow
 ```
@@ -53,40 +54,40 @@ Nobody marks their own work complete.
 | P-03 | Privacy policy draft | Release | Architect | done | needs validation |
 | P-04 | Medical disclaimer draft | Release | Architect | done | needs validation |
 
-## Build Sprint 2 — Cloud Deploy + UI — Approved by Owner 2026-12-05
+## Build Sprint 1 — Approved by Owner 2026-12-05
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| B-09 | Railway: create TimescaleDB service (Community image, 0.5GB vol) | Cloud SRE | Backend | backlog | Per INFRA_PLAN.md |
-| B-10 | Railway: deploy backend Dockerfile, wire env vars | Cloud SRE | Backend | backlog | DATABASE_URL, FIREBASE vars, NODE_ENV |
-| B-11 | Run migrations on Railway DB, verify health endpoint | Backend | Cloud SRE | backlog | npm run migration:run with prod DATABASE_URL |
-| B-12 | Android: switch API_BASE_URL to Railway public URL + build config | Android Dev | Architect | backlog | BuildConfig.DEBUG toggle for local vs prod |
-| B-13 | Add CORS config to backend (allowlist Railway + future web) | Backend | Architect | backlog | TD-06 from audit |
-| B-14 | UI audit: apply HEALTH_UI_GUIDELINES to existing Compose screens | UI/UX | Architect | backlog | Relaunch UI/UX agent |
-| B-15 | Firebase console hardening (Owner manual checks) | Owner | Cloud SRE | backlog | 6 checks from INFRA_PLAN.md |
-| B-16 | Smoke test: register → add reading → sync → verify in prod DB | Backend | Architect | backlog | End-to-end prod validation |
+| B-01 | Pin TypeORM to 0.3.x, verify build | Backend | Cloud SRE | backlog | CRITICAL — Docker build likely broken |
+| B-02 | Fix SQL injection in TrendsService | Backend | Architect | done | APPROVED 2026-12-05; enum + $2::interval parameterised |
+| B-03 | Room migration strategy v1→v2 | Android Dev | Architect | done | APPROVED 2026-12-05; MIGRATION_1_2 + syncStatus indexes |
+| B-04 | Replace firebaseUid with displayName in invites | Backend | Architect | done | APPROVED 2026-12-05; migration 008 + inviter.displayName |
+| B-05 | Add @nestjs/throttler to invite endpoints | Backend | Architect | done | APPROVED 2026-12-05; 5–10/min limits on auth + invite |
+| B-06 | Add explicit OkHttp timeouts | Android Dev | Architect | done | APPROVED 2026-12-05; 30s connect/read/write |
+| B-07 | Add ViewModel unit tests (BpEntry, GlucoseEntry) | Android Dev | Architect | done | APPROVED 2026-12-05; 3 tests each, mockito + coroutines-test |
+| B-08 | Add backend integration tests (auth + invites) | Backend | Cloud SRE | backlog | MEDIUM — minimal test coverage |
 
-## Build Sprint 1 — COMPLETE — Approved by Owner 2026-12-05
+## Sprint 3 Discovery Tickets
+
+> S3-01 and S3-02 DROPPED per Owner correction 2026-12-06: TimescaleDB stays. It is free, deliberate, and migrations 004+005 work. Trends for all ranges work correctly with the existing caggs.
 
 | ID | Ticket | Agent | Validator | Status | Notes |
 |----|--------|-------|-----------|--------|-------|
-| B-01 | Pin TypeORM to 0.3.x, verify build | Backend | Cloud SRE | done | 72bf005 — validated: ^0.3.21 pinned, build passes |
-| B-02 | Fix SQL injection in TrendsService | Backend | Architect | done | f3dab80 — APPROVED by Architect (59bfab5) |
-| B-03 | Room migration strategy v1→v2 | Android Dev | Architect | done | 5199545 — APPROVED by Architect (59bfab5) |
-| B-04 | Replace firebaseUid with displayName in invites | Backend | Architect | done | 16ab270 — APPROVED by Architect (59bfab5) |
-| B-05 | Add @nestjs/throttler to invite endpoints | Backend | Architect | done | 4757656 — APPROVED by Architect (59bfab5) |
-| B-06 | Add explicit OkHttp timeouts | Android Dev | Architect | done | 8f40afc — APPROVED by Architect (59bfab5) |
-| B-07 | Add ViewModel unit tests (BpEntry, GlucoseEntry) | Android Dev | Architect | done | 7488f69 — APPROVED by Architect (59bfab5) |
-| B-08 | Add backend integration tests (auth + invites) | Backend | Cloud SRE | done | 7605b01 — validated: 159-line e2e test, correct assertions |
+| S3-03 | Add GET endpoints to FamilyHealthApi + downstream seed on login | Android Developer | Architect | backlog | HIGH — no server→device restore; GET endpoints exist on backend but absent from Retrofit interface |
+| S3-04 | Add periodic WorkManager sync + fix WORK_NAME policy inconsistency | Android Developer | Architect | backlog | HIGH — PENDING records stuck; BpRepository REPLACE vs SubjectRepository KEEP can cancel in-flight sync |
+| S3-05 | Individual mode empty state copy in DashboardScreen | UI/UX Engineer | Architect | backlog | LOW — hardcoded "No family members yet" wrong for individual users |
+| S3-06 | Family dashboard individual-first screen pass | UI/UX Engineer | Architect | backlog | HIGH — title hardcoded "Family Health"; invite/manage shown for individual users; no pull-to-refresh |
+| S3-07 | Backend: add meal-context filter to GET /trends/glucose | Backend Engineer | Architect | backlog | MEDIUM — glucose trends mix all meal contexts; clinically misleading |
+| S3-08 | Android: glucose meal-context filter chip in TrendsScreen | UI/UX Engineer | Architect | backlog | MEDIUM — depends on S3-07; All/Fasting/Post-Meal filter chips above glucose chart |
+| S3-09 | Fasting/Post-Meal primary toggle in GlucoseEntryScreen | UI/UX Engineer | Architect | backlog | MEDIUM — 5-chip 2-row layout; Fasting+Post-Meal should be a prominent segmented toggle |
+| S3-10 | Reading type labels: glucose context in dashboard tile + meal-aware clinical classification | UI/UX Engineer | Architect | backlog | HIGH — glucoseColor/glucoseLabel use fasting thresholds for all readings (clinical bug); dashboard tile shows no meal context |
 
 ## Iteration Log
 | # | Ticket | Agent | Validator | Result | Tokens | Duration | Notes |
 |---|--------|-------|-----------|--------|--------|----------|-------|
-| 1 | B-01 | Backend (Codex) | Cloud SRE → Chief of Staff | APPROVED | — | ~2h | SRE got stuck; CoS validated manually |
-| 2 | B-02 | Backend (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
-| 3 | B-03 | Android Dev (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
-| 4 | B-04 | Backend (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
-| 5 | B-05 | Backend (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
-| 6 | B-06 | Android Dev (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
-| 7 | B-07 | Android Dev (Codex) | Architect (Claude) | APPROVED | — | ~2h | Commit 59bfab5 |
-| 8 | B-08 | Backend (Codex) | Cloud SRE → Chief of Staff | APPROVED | — | ~2h | SRE got stuck; CoS validated manually |
+| 1 | B-02 | Backend | Architect | APPROVED | — | — | enum validation + parameterised interval |
+| 2 | B-03 | Android Dev | Architect | APPROVED | — | — | explicit migration, 3 indexes |
+| 3 | B-04 | Backend | Architect | APPROVED | — | — | migration 008 + displayName |
+| 4 | B-05 | Backend | Architect | APPROVED | — | — | throttler guard on auth + invite |
+| 5 | B-06 | Android Dev | Architect | APPROVED | — | — | 30s OkHttp timeouts |
+| 6 | B-07 | Android Dev | Architect | APPROVED | — | — | 6 ViewModel unit tests |

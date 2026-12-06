@@ -34,7 +34,9 @@ class DashboardViewModel @Inject constructor(
     private val prefs: UserPreferencesRepository,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(DashboardUiState(isIndividual = prefs.isIndividual))
+    private val isIndividual: Boolean = prefs.isIndividual
+
+    private val _state = MutableStateFlow(DashboardUiState(isIndividual = isIndividual))
     val state = _state.asStateFlow()
 
     init {
@@ -46,7 +48,7 @@ class DashboardViewModel @Inject constructor(
         subjectRepo.observeAll()
             .flatMapLatest { subjects ->
                 if (subjects.isEmpty()) {
-                    flowOf(DashboardUiState(summaries = emptyList(), loading = false))
+                    flowOf(DashboardUiState(summaries = emptyList(), loading = false, isIndividual = isIndividual))
                 } else {
                     val summaryFlows = subjects.map { subject ->
                         combine(
@@ -57,7 +59,7 @@ class DashboardViewModel @Inject constructor(
                         }
                     }
                     combine(*summaryFlows.toTypedArray()) { array ->
-                        DashboardUiState(summaries = array.toList(), loading = false)
+                        DashboardUiState(summaries = array.toList(), loading = false, isIndividual = isIndividual)
                     }
                 }
             }

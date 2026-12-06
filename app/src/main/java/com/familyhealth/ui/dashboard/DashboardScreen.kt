@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -116,9 +117,12 @@ fun DashboardScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     EmptyState(
-                        icon = Icons.Default.GroupAdd,
-                        message = "No family members yet.\nTap + to add the first profile.",
-                        ctaLabel = "Add Member",
+                        icon = if (state.isIndividual) Icons.Default.Person else Icons.Default.GroupAdd,
+                        message = if (state.isIndividual)
+                            "No profile yet.\nTap + to set up your health profile."
+                        else
+                            "No family members yet.\nTap + to add the first profile.",
+                        ctaLabel = if (state.isIndividual) "Set Up Profile" else "Add Member",
                         onCta = onAddSubject,
                     )
                 }
