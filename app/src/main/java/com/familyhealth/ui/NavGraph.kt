@@ -110,6 +110,7 @@ fun FamilyHealthNavHost() {
 
         composable(Screen.Dashboard.route) {
             DashboardScreen(
+                onSignInAgain = { nav.navigate(Screen.Login.route) { popUpTo(0) } },
                 onManageMembers = { nav.navigate(Screen.SubjectList.route) },
                 onAddSubject = { nav.navigate(Screen.SubjectForm.withId(null)) },
                 onLogBp = { id -> nav.navigate(Screen.BpEntry.withSubject(id)) },

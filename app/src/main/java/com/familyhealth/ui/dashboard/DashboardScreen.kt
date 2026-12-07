@@ -81,6 +81,7 @@ fun DashboardScreen(
     onViewTrends: (subjectId: String) -> Unit,
     onViewHistory: (subjectId: String, subjectName: String) -> Unit,
     onInvite: () -> Unit = {},
+    onSignInAgain: () -> Unit = {},
     vm: DashboardViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsState()
@@ -157,6 +158,11 @@ fun DashboardScreen(
                       },
                   )
               }
+              SeedRestoreBanner(
+                  seedState = state.seedState,
+                  onRetry = vm::retrySeed,
+                  onSignInAgain = onSignInAgain,
+              )
             }
         },
         floatingActionButton = {
@@ -178,6 +184,14 @@ fun DashboardScreen(
                 state.loading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+                state.summaries.isEmpty() && state.seedState == com.familyhealth.data.repository.SeedState.Running -> {
+                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(12.dp))
+                        Text("Restoring your data…")
                     }
                 }
                 state.summaries.isEmpty() -> {
@@ -218,6 +232,46 @@ fun DashboardScreen(
                         item { Spacer(Modifier.height(80.dp)) }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SeedRestoreBanner(
+    seedState: com.familyhealth.data.repository.SeedState,
+    onRetry: () -> Unit,
+    onSignInAgain: () -> Unit,
+) {
+    val message = when (seedState) {
+        com.familyhealth.data.repository.SeedState.Idle,
+        com.familyhealth.data.repository.SeedState.Done -> null
+        com.familyhealth.data.repository.SeedState.Running -> "Restoring your data…"
+        is com.familyhealth.data.repository.SeedState.Failed -> when (seedState.reason) {
+            com.familyhealth.data.repository.SeedFailure.Offline -> "You're offline. Saved readings will appear when you reconnect."
+            com.familyhealth.data.repository.SeedFailure.Server -> "Couldn't restore your data. Please retry."
+            com.familyhealth.data.repository.SeedFailure.Auth -> "Your session expired. Sign in again to restore your data."
+        }
+    } ?: return
+
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (seedState == com.familyhealth.data.repository.SeedState.Running) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(12.dp))
+            }
+            Text(message, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            when (seedState) {
+                is com.familyhealth.data.repository.SeedState.Failed -> when (seedState.reason) {
+                    com.familyhealth.data.repository.SeedFailure.Auth -> TextButton(onClick = onSignInAgain) {
+                        Text("Sign in again")
+                    }
+                    else -> TextButton(onClick = onRetry) { Text("Retry") }
+                }
+                else -> Unit
             }
         }
     }

@@ -7,6 +7,8 @@ import com.familyhealth.data.local.dao.GlucoseReadingDao
 import com.familyhealth.data.local.entity.BpReadingEntity
 import com.familyhealth.data.local.entity.GlucoseReadingEntity
 import com.familyhealth.data.repository.SubjectRepository
+import com.familyhealth.data.repository.SeedState
+import com.familyhealth.data.repository.SessionRepository
 import com.familyhealth.data.repository.UserPreferencesRepository
 import com.familyhealth.domain.model.Subject
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,6 +28,7 @@ data class DashboardUiState(
     val loading: Boolean = true,
     val isIndividual: Boolean = false,
     val isRefreshing: Boolean = false,
+    val seedState: SeedState = SeedState.Idle,
 )
 
 @HiltViewModel
@@ -34,6 +37,7 @@ class DashboardViewModel @Inject constructor(
     private val bpDao: BpReadingDao,
     private val glucoseDao: GlucoseReadingDao,
     private val prefs: UserPreferencesRepository,
+    private val sessionRepository: SessionRepository,
 ) : ViewModel() {
 
     private val isIndividual: Boolean = prefs.isIndividual
@@ -43,7 +47,12 @@ class DashboardViewModel @Inject constructor(
 
     init {
         observeSummaries()
+        sessionRepository.seedState
+            .onEach { seedState -> _state.update { it.copy(seedState = seedState) } }
+            .launchIn(viewModelScope)
     }
+
+    fun retrySeed() = sessionRepository.retrySeed()
 
     fun refresh() {
         viewModelScope.launch {
@@ -76,7 +85,15 @@ class DashboardViewModel @Inject constructor(
                     }
                 }
             }
-            .onEach { _state.value = it }
+            .onEach { summaryState ->
+                _state.update {
+                    it.copy(
+                        summaries = summaryState.summaries,
+                        loading = summaryState.loading,
+                        isIndividual = summaryState.isIndividual,
+                    )
+                }
+            }
             .launchIn(viewModelScope)
     }
 }

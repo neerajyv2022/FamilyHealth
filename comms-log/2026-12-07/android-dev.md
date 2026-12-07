@@ -16,3 +16,11 @@ Read the Architect review at `local/architect:comms-log/2026-12-07/architect.md`
 
 Added unique WorkManager seed restoration with a connected-network constraint. Login/app bootstrap now enqueue the worker after `/auth/me` returns 200. Subject, BP, and glucose seed repositories now throw on non-success responses so the worker can persist offline, auth, and server failure states instead of treating errors as empty data. Dashboard banner wiring and manual refresh remain in progress.
 
+### [02:48] Android Dev → Owner
+**Agent:** Android Dev (Codex/GPT-6)
+**To:** Owner
+**Type:** progress
+**Re:** BUG-2 Dashboard restore banner
+
+Connected Dashboard state to WorkManager seed progress and added a persistent inline banner. It reports restore progress, offline and server failures with Retry actions, and expired authentication with a Sign in again action. The empty profile state is hidden while the initial restore is running. Pull-to-refresh remains to be wired.
+
