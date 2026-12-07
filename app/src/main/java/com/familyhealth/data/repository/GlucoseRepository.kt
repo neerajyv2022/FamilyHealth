@@ -26,7 +26,7 @@ class GlucoseRepository @Inject constructor(
 
     suspend fun seedFromServer(subjectId: String) {
         val response = api.getGlucoseReadings(subjectId)
-        if (!response.isSuccessful) return
+        if (!response.isSuccessful) throw SeedRequestException(response.code())
         response.body().orEmpty().forEach { remote ->
             dao.insertIfAbsent(
                 GlucoseReadingEntity(

@@ -25,7 +25,7 @@ class SubjectRepository @Inject constructor(
 
     suspend fun seedFromServer(): List<Subject> {
         val response = api.getSubjects()
-        if (!response.isSuccessful) return emptyList()
+        if (!response.isSuccessful) throw SeedRequestException(response.code())
         val subjects = response.body().orEmpty().map { remote ->
             SubjectEntity(
                 id = remote.id,
