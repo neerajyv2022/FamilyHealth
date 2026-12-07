@@ -4,10 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.familyhealth.data.remote.api.FamilyHealthApi
 import com.familyhealth.data.remote.dto.RegisterRequest
-import com.familyhealth.data.repository.UserPreferencesRepository
-import com.familyhealth.data.repository.BpRepository
-import com.familyhealth.data.repository.GlucoseRepository
-import com.familyhealth.data.repository.SubjectRepository
+import com.familyhealth.data.repository.BootstrapResult
+import com.familyhealth.data.repository.SessionRepository
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,10 +26,7 @@ data class OnboardingUiState(
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
     private val api: FamilyHealthApi,
-    private val prefs: UserPreferencesRepository,
-    private val subjectRepo: SubjectRepository,
-    private val bpRepo: BpRepository,
-    private val glucoseRepo: GlucoseRepository,
+    private val sessionRepository: SessionRepository,
 ) : ViewModel() {
 
     private val auth = FirebaseAuth.getInstance()
@@ -63,17 +58,19 @@ class OnboardingViewModel @Inject constructor(
                 )
 
                 if (response.isSuccessful) {
-                    val body = response.body()!!
-                    prefs.userId = body.userId
-                    prefs.householdId = body.householdId
-                    prefs.householdType = body.householdType
-                    _state.update { it.copy(loading = false, done = true) }
-                    viewModelScope.launch {
-                        runCatching {
-                            subjectRepo.seedFromServer().forEach { subject ->
-                                bpRepo.seedFromServer(subject.id)
-                                glucoseRepo.seedFromServer(subject.id)
-                            }
+                    when (val result = sessionRepository.bootstrap()) {
+                        BootstrapResult.Ready -> _state.update { it.copy(loading = false, done = true) }
+                        BootstrapResult.NeedsOnboarding -> _state.update {
+                            it.copy(loading = false, error = "Registration could not be confirmed. Please try again.")
+                        }
+                        BootstrapResult.SignedOut -> _state.update {
+                            it.copy(loading = false, error = "Please sign in again.")
+                        }
+                        BootstrapResult.Offline -> _state.update {
+                            it.copy(loading = false, error = "You're offline. Check your connection and try again.")
+                        }
+                        is BootstrapResult.Failed -> _state.update {
+                            it.copy(loading = false, error = "Couldn't confirm your account. Please try again.")
                         }
                     }
                 } else {
