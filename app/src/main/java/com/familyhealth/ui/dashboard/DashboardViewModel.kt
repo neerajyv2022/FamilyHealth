@@ -62,7 +62,9 @@ class DashboardViewModel @Inject constructor(
             try {
                 sessionRepository.retrySeed()
                 withTimeoutOrNull(60_000) {
-                    sessionRepository.seedState.first { it == SeedState.Running }
+                    sessionRepository.seedState.first {
+                        it == SeedState.Running || it is SeedState.Failed
+                    }
                     sessionRepository.seedState.first { it != SeedState.Running }
                 }
             } finally {

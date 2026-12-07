@@ -32,3 +32,11 @@ Connected Dashboard state to WorkManager seed progress and added a persistent in
 
 Dashboard pull-to-refresh now enqueues the unique seed worker and tracks its running/completed state for the refresh indicator. This makes manual sync use the same restore path as sign-in and cold-start bootstrap.
 
+### [03:12] Android Dev → Owner
+**Agent:** Android Dev (Codex/GPT-6)
+**To:** Owner
+**Type:** progress
+**Re:** BUG-2 retry/offline state correction
+
+Final review corrected seed-state selection so a currently active retry takes priority over an older completed work record. Network-constrained work that is enqueued while the device has no validated internet now displays the offline banner; the job remains queued and resumes when connectivity returns.
+

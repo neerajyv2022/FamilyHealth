@@ -1,10 +1,15 @@
 package com.familyhealth.data.repository
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import androidx.work.ExistingWorkPolicy
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.familyhealth.data.remote.api.FamilyHealthApi
 import com.familyhealth.data.sync.SeedWorker
 import com.google.firebase.auth.FirebaseAuth
-import androidx.work.ExistingWorkPolicy
-import androidx.work.WorkManager
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,26 +32,39 @@ class SessionRepository @Inject constructor(
     private val api: FamilyHealthApi,
     private val prefs: UserPreferencesRepository,
     private val workManager: WorkManager,
+    @ApplicationContext context: Context,
 ) {
     private val bootstrapMutex = Mutex()
+    private val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
 
     val seedState: Flow<SeedState> = workManager
         .getWorkInfosForUniqueWorkFlow(SeedWorker.WORK_NAME)
         .map { workInfos ->
-            val work = workInfos.lastOrNull() ?: return@map SeedState.Idle
+            val work = workInfos.firstOrNull {
+                it.state == WorkInfo.State.ENQUEUED ||
+                    it.state == WorkInfo.State.BLOCKED ||
+                    it.state == WorkInfo.State.RUNNING
+            } ?: workInfos.lastOrNull() ?: return@map SeedState.Idle
             when (work.state) {
-                androidx.work.WorkInfo.State.ENQUEUED,
-                androidx.work.WorkInfo.State.BLOCKED,
-                androidx.work.WorkInfo.State.RUNNING -> SeedState.Running
-                androidx.work.WorkInfo.State.SUCCEEDED -> SeedState.Done
-                androidx.work.WorkInfo.State.FAILED,
-                androidx.work.WorkInfo.State.CANCELLED -> when (work.outputData.getString(SeedWorker.OUTPUT_FAILURE)) {
+                WorkInfo.State.ENQUEUED,
+                WorkInfo.State.BLOCKED -> if (hasValidatedInternet()) SeedState.Running else SeedState.Failed(SeedFailure.Offline)
+                WorkInfo.State.RUNNING -> SeedState.Running
+                WorkInfo.State.SUCCEEDED -> SeedState.Done
+                WorkInfo.State.FAILED,
+                WorkInfo.State.CANCELLED -> when (work.outputData.getString(SeedWorker.OUTPUT_FAILURE)) {
                     SeedWorker.FAILURE_OFFLINE -> SeedState.Failed(SeedFailure.Offline)
                     SeedWorker.FAILURE_AUTH -> SeedState.Failed(SeedFailure.Auth)
                     else -> SeedState.Failed(SeedFailure.Server)
                 }
             }
         }
+
+    private fun hasValidatedInternet(): Boolean {
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
 
     fun retrySeed() {
         workManager.enqueueUniqueWork(
