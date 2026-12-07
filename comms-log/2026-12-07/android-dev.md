@@ -1,5 +1,13 @@
 # Android Dev — BUG-1/BUG-2
 
+### [03:30] Android Dev → Owner
+**Agent:** Android Dev (Codex/GPT-6)
+**To:** Owner
+**Type:** done
+**Re:** GOV-01 Android lint fix
+
+Fixed `RemoveWorkManagerInitializer` by removing `androidx.startup.InitializationProvider` from the merged manifest with `tools:node="remove"`. `FamilyHealthApp` already implements `Configuration.Provider` and supplies `HiltWorkerFactory`, so WorkManager retains the required custom configuration. Committed on `neerajyv1/android-build`.
+
 ### [02:15] Android Dev → Owner
 **Agent:** Android Dev (Codex/GPT-6)
 **To:** Owner
