@@ -14,6 +14,7 @@ import com.familyhealth.domain.model.Subject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -55,10 +56,15 @@ class DashboardViewModel @Inject constructor(
     fun retrySeed() = sessionRepository.retrySeed()
 
     fun refresh() {
+        if (_state.value.isRefreshing) return
         viewModelScope.launch {
             _state.update { it.copy(isRefreshing = true) }
             try {
-                // S3-03: seedFromServer() calls go here once S3-03 is merged
+                sessionRepository.retrySeed()
+                withTimeoutOrNull(60_000) {
+                    sessionRepository.seedState.first { it == SeedState.Running }
+                    sessionRepository.seedState.first { it != SeedState.Running }
+                }
             } finally {
                 _state.update { it.copy(isRefreshing = false) }
             }

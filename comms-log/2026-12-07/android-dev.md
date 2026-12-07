@@ -24,3 +24,11 @@ Added unique WorkManager seed restoration with a connected-network constraint. L
 
 Connected Dashboard state to WorkManager seed progress and added a persistent inline banner. It reports restore progress, offline and server failures with Retry actions, and expired authentication with a Sign in again action. The empty profile state is hidden while the initial restore is running. Pull-to-refresh remains to be wired.
 
+### [03:04] Android Dev → Owner
+**Agent:** Android Dev (Codex/GPT-6)
+**To:** Owner
+**Type:** progress
+**Re:** BUG-2 manual refresh
+
+Dashboard pull-to-refresh now enqueues the unique seed worker and tracks its running/completed state for the refresh indicator. This makes manual sync use the same restore path as sign-in and cold-start bootstrap.
+
