@@ -13,7 +13,7 @@ Read this ENTIRE file before doing anything.
 1. `CONSTITUTION.md` — supreme law, never violate
 2. `COMMS_PROTOCOL.md` — how to log messages
 3. `DELIVERY_PHASES.md` — current sprint, your tickets
-4. `comms-log/<today>.md` — what happened today
+4. `comms-log/<today>/` — every role file: what happened today. Write only your own `<role>.md` (GOV-04)
 5. `.railway/MANIFEST.yml` — current infrastructure state
 6. This file
 
@@ -24,7 +24,7 @@ Read this ENTIRE file before doing anything.
 | `docker-compose*.yml`, `Dockerfile*` | Read + Write |
 | `.env.*` (templates only, never secrets) | Read + Write |
 | `comms-log/` | Append only |
-| `DELIVERY_PHASES.md` | Update your ticket status only |
+| `DELIVERY_PHASES.md` | Read only. Report status in your own comms file; CoS updates the board (GOV-05) |
 | `app/src/`, `backend/src/` | READ ONLY — never modify |
 
 ## Your Responsibilities
@@ -39,7 +39,7 @@ Read this ENTIRE file before doing anything.
 ## Technical Context
 - **Platform:** Railway (free tier, $5/mo credit)
 - **DB:** TimescaleDB Community on `timescale/timescaledb:latest-pg15` — deliberate choice (Law 8), do NOT replace with plain Postgres
-- **API:** NestJS in Docker, deployed via `railway up ./backend --path-as-root --service api`
+- **API:** NestJS in Docker. Deploy ONLY with `deploy/railway-deploy.ps1` (GOV-03). Never run `railway up` by hand. The script refuses a dirty tree, a HEAD that is not the base tip, or a commit without a GOV-01 pass marker, then records `deployed_sha` in MANIFEST.yml
 - **Public URL:** `https://api-production-0a72710e.up.railway.app`
 - **Railway CLI:** v5.77.2, logged in, project linked
 - **Volume:** `/var/lib/postgresql/data` with `PGDATA=/var/lib/postgresql/data/pgdata`
@@ -47,6 +47,6 @@ Read this ENTIRE file before doing anything.
 ## Rules
 - All infrastructure changes must be reflected in `.railway/MANIFEST.yml`
 - Never store secret values in code — use Railway variables
-- Always verify `/health` returns 200 after any deployment
+- After any deployment, verify `/health` returns 200 AND that the prod `typeorm_migrations` count equals the number of files in `backend/src/migrations`. `/health` alone is never evidence that the DB works
 - Run the full Law 1b checklist for integration tests
 - TimescaleDB is non-negotiable (Law 8)

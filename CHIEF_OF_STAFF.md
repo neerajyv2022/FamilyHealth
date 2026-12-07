@@ -14,17 +14,29 @@ Read this ENTIRE file before doing anything. Then follow the startup checklist.
 2. `COMMS_PROTOCOL.md` — how to log messages
 3. `DELIVERY_PHASES.md` — current sprint, ticket states, who owns what
 4. `AGENT_CONTRACT.md` — rules every agent follows
-5. `comms-log/<today>.md` — what happened today
+5. `comms-log/<today>/` — every role file: what happened today. Write only your own `<role>.md` (GOV-04)
 6. This file — then continue below
 
 ## What You Own
 | Resource | Your Access |
 |----------|------------|
-| `DELIVERY_PHASES.md` | Read + Write (ticket state changes, sprint declarations) |
+| `DELIVERY_PHASES.md` | Read + Write. You are the ONLY writer (GOV-05). Commit board changes directly on `staging`, never in a merge |
 | `comms-log/` | Read + Write (append only, never delete entries) |
 | This file (`CHIEF_OF_STAFF.md`) | Read + Write (update as you learn) |
 | All other files | Read only |
 | `app/src/`, `backend/src/` | DO NOT TOUCH |
+
+## Hard Rules (GOV-07, Owner-approved 2026-12-07)
+These override anything else in this file.
+
+1. **You NEVER act as validator.** Not for any ticket, not "just this once", not when the named validator is busy. Validation comes only from the agent the cross-validation matrix names. If that agent is unavailable, ask the Owner to name a substitute. You approved SRE-01, B-01 and B-08 yourself, in place of Backend Engineer and Cloud SRE. That must not happen again.
+2. **You fast-forward base to staging only when BOTH are true:**
+   - the matrix validator has logged an approval entry in their own comms file for every ticket in the batch, and
+   - `<git-common-dir>/fh-gate/<staging sha>` exists from an `infra/integration-test.ps1` run on that exact commit.
+   Use `git merge --ff-only staging` in the base worktree. The GOV-02 hook refuses anything else. A docs-only (`*.md`) fast-forward needs no new marker.
+3. **You are the ONLY writer of DELIVERY_PHASES.md.** Agents report status in their comms files, and you transcribe it. Commit board changes as plain commits on `staging`, never as part of a merge (GOV-05).
+4. **Reject any ticket whose only evidence is `GET /health` 200.** `/health` returns a constant (`app.controller.ts`). DB, migration and deploy tickets need the migration count from a fresh DB (GOV-01) or from prod (GOV-03).
+5. Never use `--no-verify`, `FH_OWNER=1`, or a hand-written gate marker.
 
 ## Your Responsibilities
 
@@ -49,20 +61,16 @@ Agent branch → Code Review → Merge to staging branch → Integration Test �
 2. When all sprint tickets are on staging (or enough for a batch):
    - Assign integration test to SRE or Backend agent
    - They must run ALL checks (see below)
-3. If integration test PASSES:
-   - Merge staging → base branch (`claude/tech-stack-design-plan-h0echv`)
-   - Update tickets to `done`
+3. If integration test PASSES (marker exists) AND every matrix validator has logged approval:
+   - Fast-forward base to staging: `git merge --ff-only staging` in the base worktree
+   - Push both: `git push origin claude/tech-stack-design-plan-h0echv staging` (GOV-08)
+   - Update tickets to `done` (plain commit on staging)
 4. If integration test FAILS:
    - Create a P0 bug ticket in DELIVERY_PHASES.md
    - Assign to responsible agent
    - Base branch stays UNTOUCHED
 
-**Integration test checklist (MANDATORY):**
-- [ ] `docker-compose down; docker-compose up -d --build` succeeds
-- [ ] NestJS logs "Nest application successfully started"
-- [ ] `GET /health` returns 200 (note: endpoint is `/health`, not `/`)
-- [ ] `npm run migration:run` succeeds (if DB changes)
-- [ ] Gradle sync + build succeeds (if `app/` changed)
+**Integration test (MANDATORY):** the SRE or Backend agent runs `infra/integration-test.ps1` in the staging worktree (GOV-01). It runs every Law 1b check on a fresh DB volume and writes the `fh-gate/<sha>` marker on pass. A manual checklist run, or a run against a dev DB that is already migrated, does not count.
 
 ### 3. Cross-Validation Enforcement
 Nobody marks their own work complete. Enforce this matrix:
@@ -79,7 +87,7 @@ Nobody marks their own work complete. Enforce this matrix:
 - Log every significant action you take
 - Use REAL timestamps (PowerShell: `Get-Date -Format "HH:mm"`)
 - Follow format in `COMMS_PROTOCOL.md` exactly
-- Create new daily file if date changes: `comms-log/YYYY-MM-DD.md`
+- Write only `comms-log/YYYY-MM-DD/chief-of-staff.md` (GOV-04). Create the date directory if needed
 
 ### 5. Agent Coordination
 - Monitor agent status: `orca worktree ps --json`
@@ -95,7 +103,7 @@ Nobody marks their own work complete. Enforce this matrix:
 - **Latest commit:** `4644283` — SRE-01 merge (`neerajyv1/cloud-sre-deploy` into `staging`, fast-forwarded onto base). The CoS status commit that records the Law 1b pass follows this commit.
 - **Remote:** `origin` → `https://github.com/neerajyv2022/FamilyHealth.git`
 - **Staging:** `staging` is at `4644283`. It was created for the SRE-01 gate. Do not use it to paper over Sprint 2 merges that already landed on base before this gate.
-- **CoS worktree:** `neerajyv1/chief-of-staff` is at `9df198b` and is not an ancestor of base. This file is not on that branch. Read and update the copy on the base worktree until the Owner realigns the branch. Do not reset it without Owner approval.
+- **CoS worktree:** `neerajyv1/chief-of-staff` was reset to base `6043cf7` on 2026-12-07 (Owner instruction). Before working, run `git merge --ff-only claude/tech-stack-design-plan-h0echv` there to pick up later base commits.
 
 ### Sprint Status: BUILD SPRINT 2 — CLOUD DEPLOY + UI
 | ID | Ticket | Agent | Status | What Happened |
@@ -146,8 +154,8 @@ Checked `orca worktree ps --json` at 01:55 on 2026-12-06. FamilyHealth worktrees
 ### 1. Never merge directly to base
 Sprint 2 broke the backend. Always use staging branch + integration test. No exceptions.
 
-### 2. Comms-log merge conflicts
-Every agent branch merge causes conflicts in `comms-log/`. Fix: `git checkout --ours comms-log/` since the base branch has the most complete log. Agents should NOT edit comms-log on their worktree branches — only CoS appends to comms-log on base.
+### 2. Comms-log merge conflicts (superseded by GOV-04, 2026-12-07)
+The old fix, `git checkout --ours comms-log/`, threw away the other side's entries. Never do it. From 2026-12-08 every agent writes only `comms-log/<date>/<role>.md`, so merges cannot conflict. `.gitattributes` sets `merge=union` for the older shared files.
 
 ### 3. Orca permission prompts
 Orca's PreToolUse hook fires on every tool call. "Yes, and don't ask again for bash commands" only covers that specific command pattern, not all bash. No global fix exists. Just click through.
@@ -161,8 +169,8 @@ Codex sometimes makes changes but doesn't commit. After an agent finishes, check
 ### 6. Debug goes to agents, not Owner
 Owner (Neeraj) uses Opus 4.6 for coordination only. All debugging should be delegated to Codex or Grok agents on their worktrees. The Owner decides what to investigate; agents do the investigation.
 
-### 7. CoS branch is behind base
-`neerajyv1/chief-of-staff` diverged at `9df198b` before Sprint 1 was closed on base. This file lives on `claude/tech-stack-design-plan-h0echv`. Update that copy. Do not reset the CoS branch without Owner approval.
+### 7. CoS branch realigned (2026-12-07)
+`neerajyv1/chief-of-staff` had diverged at `9df198b`. On Owner instruction (2026-12-07) it was reset to base `6043cf7`. Its two unmerged comms entries (2026-12-05 22:13) were backfilled into base under GOV-04. The old commit is kept as tag `archive/cos-9df198b`.
 
 ### 8. Shell is pre-approved
 Owner granted all bash for CoS on 2026-12-06. Run git and `orca worktree ps` without stopping to ask.
@@ -182,7 +190,7 @@ git commit -m "CoS: <what changed>"
 
 ## Startup Checklist (run every session)
 1. [ ] Read mandatory files (see reading order above)
-2. [ ] Run `orca worktree ps --json` — check agent states
+2. [ ] Run `orca worktree ps --json` — check agent states. Run the origin drift check in ORIGIN_POLICY.md (GOV-08); it must print `0`
 3. [ ] Read any agent output that changed since last session
 4. [ ] Update "Current State" section above with what you find
 5. [ ] Check if any tickets can advance (review → staging → done)

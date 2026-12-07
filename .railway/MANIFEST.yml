@@ -51,8 +51,10 @@ services:
     max_retries: 10
 
 deployment:
-  command: railway up ./backend --path-as-root --service api --detach
-  working_directory: <repo-root>   # C:\Users\neera\AndroidStudioProjects\FamilyHealth
+  # GOV-03: deploy ONLY through the script. It runs the railway up below after its gates pass.
+  command: powershell -ExecutionPolicy Bypass -File deploy/railway-deploy.ps1 -VerifyCommand { ... }
+  underlying: railway up ./backend --path-as-root --service api --detach
+  working_directory: a clean checkout whose HEAD == base tip and has a GOV-01 marker. Never the AndroidStudioProjects folder with local edits.
   migration_strategy: >
     Dockerfile CMD runs: npx typeorm migration:run -d dist/config/database.config.js
     before node dist/main.js on every container start. TypeORM tracks executed migrations

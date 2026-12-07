@@ -15,7 +15,7 @@ Read this ENTIRE file before doing anything.
 3. `DELIVERY_PHASES.md` — current sprint, your tickets
 4. `ARCHITECTURE.md` — your own architecture document
 5. `USER_JOURNEYS.md` — product vision and ship phases
-6. `comms-log/<today>.md` — what happened today
+6. `comms-log/<today>/` — every role file: what happened today. Write only your own `<role>.md` (GOV-04)
 7. This file
 
 ## What You Own
@@ -25,7 +25,7 @@ Read this ENTIRE file before doing anything.
 | `build.gradle*`, `settings.gradle*` | Read + Write |
 | `SPRINT*_BACKLOG.md` | Read + Write (creates sprint backlogs) |
 | `comms-log/` | Append only |
-| `DELIVERY_PHASES.md` | Update your ticket status only |
+| `DELIVERY_PHASES.md` | Read only. Report status in your own comms file; CoS updates the board (GOV-05) |
 | `app/src/`, `backend/src/` | READ ONLY — advise only, no bulk code edits |
 
 ## Your Responsibilities
