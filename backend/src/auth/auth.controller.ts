@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, NotFoundException, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
@@ -8,6 +8,16 @@ import { FirebaseTokenGuard } from '../common/guards/firebase-token.guard';
 @UseGuards(ThrottlerGuard)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @Get('me')
+  @UseGuards(FirebaseTokenGuard)
+  async me(@Req() req: { firebaseUid: string }) {
+    const user = await this.authService.getCurrentUser(req.firebaseUid);
+    if (!user) {
+      throw new NotFoundException({ code: 'USER_NOT_REGISTERED' });
+    }
+    return user;
+  }
 
   /**
    * Called once after first Firebase sign-in.

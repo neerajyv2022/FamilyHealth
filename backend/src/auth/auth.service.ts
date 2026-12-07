@@ -17,6 +17,26 @@ export class AuthService {
     private readonly subjectRepo: Repository<Subject>,
   ) {}
 
+  async getCurrentUser(firebaseUid: string): Promise<{
+    id: string;
+    householdId: string;
+    displayName: string;
+    mode: string;
+  } | null> {
+    const user = await this.userRepo.findOne({
+      where: { firebaseUid },
+      relations: { household: true },
+    });
+    if (!user) return null;
+
+    return {
+      id: user.id,
+      householdId: user.householdId,
+      displayName: user.displayName,
+      mode: user.household?.type ?? 'family',
+    };
+  }
+
   async upsertUser(
     firebaseUid: string,
     householdName: string,
