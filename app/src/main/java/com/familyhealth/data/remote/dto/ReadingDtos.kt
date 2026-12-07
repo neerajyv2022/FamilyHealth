@@ -51,6 +51,13 @@ data class RegisterResponse(
     val created: Boolean,
 )
 
+data class SessionResponse(
+    val userId: String,
+    val householdId: String,
+    val householdType: String,
+    val role: String,
+)
+
 data class CreateInviteRequest(val inviteeName: String?)
 
 data class CreateInviteResponse(val token: String, val expiresAt: String)

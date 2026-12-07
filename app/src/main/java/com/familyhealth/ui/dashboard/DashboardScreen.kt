@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.Person
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,6 +24,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.familyhealth.data.local.entity.BpReadingEntity
 import com.familyhealth.data.local.entity.GlucoseReadingEntity
@@ -34,6 +39,9 @@ import com.familyhealth.ui.theme.glucoseColor
 import com.familyhealth.ui.theme.glucoseLabel
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import com.google.firebase.auth.FirebaseAuth
 
 private val relTimeFmt = SimpleDateFormat("h:mm a", Locale.getDefault())
 
@@ -73,13 +81,40 @@ fun DashboardScreen(
     onViewTrends: (subjectId: String) -> Unit,
     onViewHistory: (subjectId: String, subjectName: String) -> Unit,
     onInvite: () -> Unit = {},
+    onSignInAgain: () -> Unit = {},
     vm: DashboardViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsState()
+    val user = FirebaseAuth.getInstance().currentUser
+    var emailVerified by remember(user?.uid) { mutableStateOf(user?.isEmailVerified ?: true) }
+    var bannerDismissed by rememberSaveable(user?.uid) { mutableStateOf(false) }
+    var resendMessage by remember { mutableStateOf<String?>(null) }
+    var resendLoading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    fun refreshVerification() {
+        scope.launch {
+            runCatching {
+                user?.reload()?.await()
+                user?.isEmailVerified ?: true
+            }.onSuccess { emailVerified = it }
+        }
+    }
+
+    LaunchedEffect(user?.uid) { refreshVerification() }
+    DisposableEffect(lifecycleOwner, user?.uid) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) refreshVerification()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            Column {
+              TopAppBar(
                 title = {
                     Column {
                         Text(
@@ -103,7 +138,32 @@ fun DashboardScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                 ),
-            )
+              )
+              if (!emailVerified && !bannerDismissed) {
+                  EmailVerificationBanner(
+                      resendLoading = resendLoading,
+                      resendMessage = resendMessage,
+                      onDismiss = { bannerDismissed = true },
+                      onResend = {
+                          scope.launch {
+                              val currentUser = FirebaseAuth.getInstance().currentUser
+                              if (currentUser == null) return@launch
+                              resendLoading = true
+                              resendMessage = null
+                              runCatching { currentUser.sendEmailVerification().await() }
+                                  .onSuccess { resendMessage = "Verification email sent." }
+                                  .onFailure { resendMessage = "Could not send email. Try again." }
+                              resendLoading = false
+                          }
+                      },
+                  )
+              }
+              SeedRestoreBanner(
+                  seedState = state.seedState,
+                  onRetry = vm::retrySeed,
+                  onSignInAgain = onSignInAgain,
+              )
+            }
         },
         floatingActionButton = {
             FloatingActionButton(
@@ -124,6 +184,14 @@ fun DashboardScreen(
                 state.loading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+                state.summaries.isEmpty() && state.seedState == com.familyhealth.data.repository.SeedState.Running -> {
+                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(12.dp))
+                        Text("Restoring your data…")
                     }
                 }
                 state.summaries.isEmpty() -> {
@@ -164,6 +232,73 @@ fun DashboardScreen(
                         item { Spacer(Modifier.height(80.dp)) }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SeedRestoreBanner(
+    seedState: com.familyhealth.data.repository.SeedState,
+    onRetry: () -> Unit,
+    onSignInAgain: () -> Unit,
+) {
+    val message = when (seedState) {
+        com.familyhealth.data.repository.SeedState.Idle,
+        com.familyhealth.data.repository.SeedState.Done -> null
+        com.familyhealth.data.repository.SeedState.Running -> "Restoring your data…"
+        is com.familyhealth.data.repository.SeedState.Failed -> when (seedState.reason) {
+            com.familyhealth.data.repository.SeedFailure.Offline -> "You're offline. Saved readings will appear when you reconnect."
+            com.familyhealth.data.repository.SeedFailure.Server -> "Couldn't restore your data. Please retry."
+            com.familyhealth.data.repository.SeedFailure.Auth -> "Your session expired. Sign in again to restore your data."
+        }
+    } ?: return
+
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (seedState == com.familyhealth.data.repository.SeedState.Running) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(12.dp))
+            }
+            Text(message, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            when (seedState) {
+                is com.familyhealth.data.repository.SeedState.Failed -> when (seedState.reason) {
+                    com.familyhealth.data.repository.SeedFailure.Auth -> TextButton(onClick = onSignInAgain) {
+                        Text("Sign in again")
+                    }
+                    else -> TextButton(onClick = onRetry) { Text("Retry") }
+                }
+                else -> Unit
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmailVerificationBanner(
+    resendLoading: Boolean,
+    resendMessage: String?,
+    onDismiss: () -> Unit,
+    onResend: () -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Please verify your email", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                resendMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+            TextButton(onClick = onResend, enabled = !resendLoading) {
+                if (resendLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                else Text("Resend")
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.Default.Close, contentDescription = "Dismiss email verification message")
             }
         }
     }

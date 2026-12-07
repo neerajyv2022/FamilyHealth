@@ -9,13 +9,13 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
-val localProps = Properties().also { props ->
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use {
+val releaseProps = Properties().also { props ->
+    project.file("gradle.properties").takeIf { it.exists() }?.inputStream()?.use {
         props.load(it)
     }
 }
 
-val storeFilePath: String? = localProps.getProperty("STORE_FILE")
+val storeFilePath: String? = releaseProps.getProperty("STORE_FILE")
 
 android {
     namespace = "com.familyhealth"
@@ -32,14 +32,12 @@ android {
 
     }
 
-    if (storeFilePath != null) {
-        signingConfigs {
-            create("release") {
-                storeFile = file(storeFilePath)
-                storePassword = localProps.getProperty("STORE_PASSWORD")
-                keyAlias = localProps.getProperty("KEY_ALIAS")
-                keyPassword = localProps.getProperty("KEY_PASSWORD")
-            }
+    signingConfigs {
+        create("release") {
+            storeFile = file(storeFilePath ?: "familyhealth-release.keystore")
+            storePassword = releaseProps.getProperty("STORE_PASSWORD")
+            keyAlias = releaseProps.getProperty("KEY_ALIAS")
+            keyPassword = releaseProps.getProperty("KEY_PASSWORD")
         }
     }
 
@@ -50,14 +48,12 @@ android {
         }
         release {
             isMinifyEnabled = true
-            buildConfigField("String", "API_BASE_URL", "\"https://familyhealth-api.up.railway.app/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://api-production-0a72710e.up.railway.app/\"")
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (storeFilePath != null) {
-                signingConfig = signingConfigs.getByName("release")
-            }
         }
     }
 

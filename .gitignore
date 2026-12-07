@@ -12,6 +12,9 @@ captures/
 *.apk
 *.aab
 google-services.json
+*.keystore
+keystore.properties
+app/gradle.properties
 
 # Backend
 backend/node_modules/

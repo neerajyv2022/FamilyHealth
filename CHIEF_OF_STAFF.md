@@ -92,9 +92,9 @@ Nobody marks their own work complete. Enforce this matrix:
 
 ### Base Branch
 - **Name:** `claude/tech-stack-design-plan-h0echv`
-- **Latest commit:** `c6bf6b1` — Add CHIEF_OF_STAFF.md to mandatory reading list for CoS agent
+- **Latest commit:** `4644283` — SRE-01 merge (`neerajyv1/cloud-sre-deploy` into `staging`, fast-forwarded onto base). The CoS status commit that records the Law 1b pass follows this commit.
 - **Remote:** `origin` → `https://github.com/neerajyv2022/FamilyHealth.git`
-- **Staging:** no `staging` branch exists. Do not create one to paper over merges that already landed.
+- **Staging:** `staging` is at `4644283`. It was created for the SRE-01 gate. Do not use it to paper over Sprint 2 merges that already landed on base before this gate.
 - **CoS worktree:** `neerajyv1/chief-of-staff` is at `9df198b` and is not an ancestor of base. This file is not on that branch. Read and update the copy on the base worktree until the Owner realigns the branch. Do not reset it without Owner approval.
 
 ### Sprint Status: BUILD SPRINT 2 — CLOUD DEPLOY + UI
@@ -109,7 +109,7 @@ Nobody marks their own work complete. Enforce this matrix:
 | B-15 | Firebase hardening | Owner | backlog | 6 manual console checks from INFRA_PLAN.md. Second emulator SHA-1 still open. |
 | B-16 | Smoke test | Backend | backlog | Blocked on Railway provisioning. |
 
-**NOTE:** Sprint 2 code was merged straight to base before Law 1b. There is still no staging branch and no recorded integration test. Checked 2026-12-06 01:55. B-12, B-13, and B-14 stay in review. The boot break was fixed afterward (`1d03a76`, `aeb290d`, `2f3fb23`) and those fixes are also already on base. Do not mark Sprint 2 tickets done until the Architect reviews the code and an integration test passes.
+**NOTE:** Sprint 2 code was merged straight to base before Law 1b. Checked 2026-12-06 01:55. B-12, B-13, and B-14 stay in review. The boot break was fixed afterward (`1d03a76`, `aeb290d`, `2f3fb23`) and those fixes are also already on base. Do not mark Sprint 2 tickets done until the Architect reviews the code and an integration test passes. SRE-01 is the first ticket that went through `staging` plus a recorded Law 1b pass (2026-12-06 19:38, base `4644283`).
 
 ### Bug Fixes Applied (not from sprint tickets)
 - Root controller not registered in app.module → NestJS wouldn't boot. Fixed by Codex. Commits: `1d03a76`, `aeb290d`, `2f3fb23`.

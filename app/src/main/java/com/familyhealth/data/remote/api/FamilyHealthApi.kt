@@ -9,6 +9,7 @@ import com.familyhealth.data.remote.dto.CreateSubjectRequest
 import com.familyhealth.data.remote.dto.InvitePreviewResponse
 import com.familyhealth.data.remote.dto.RegisterRequest
 import com.familyhealth.data.remote.dto.RegisterResponse
+import com.familyhealth.data.remote.dto.SessionResponse
 import com.familyhealth.data.remote.dto.SubjectResponse
 import com.familyhealth.data.remote.dto.BpReadingResponse
 import com.familyhealth.data.remote.dto.GlucoseReadingResponse
@@ -16,6 +17,9 @@ import retrofit2.Response
 import retrofit2.http.*
 
 interface FamilyHealthApi {
+
+    @GET("auth/me")
+    suspend fun getMe(): Response<SessionResponse>
 
     @POST("auth/register")
     suspend fun register(@Body body: RegisterRequest): Response<RegisterResponse>

@@ -24,25 +24,30 @@ All work follows this sequence:
 1. DISCOVERY: Architect + SRE audit code/infra, produce justified backlog
 2. OWNER APPROVAL: Owner reviews and approves backlog tickets
 3. BUILD: Agents pick approved tickets, work in short iterations (1-3 tickets each)
-4. VALIDATE: A different agent validates each ticket (see cross-validation matrix)
-5. INTEGRATE: Chief of Staff merges validated branches to a staging branch
-6. INTEGRATION TEST: SRE or Backend agent runs full-stack verification on staging
-7. DONE: Chief of Staff merges staging to base only after integration test passes
+4. VALIDATE: The validator named in the cross-validation matrix validates each ticket. **The Chief of Staff never acts as validator.** If the named validator is unavailable, CoS asks the Owner to name a substitute.
+5. INTEGRATE: Chief of Staff merges validated branches to the `staging` branch
+6. INTEGRATION TEST: SRE or Backend agent runs `infra/integration-test.ps1` on staging
+7. DONE: Chief of Staff fast-forwards base to staging only after the integration test passes
 
 No agent starts build work before discovery is approved.
 No agent marks their own work as done.
 
 ### Law 1b: Merge Gate — Nothing Breaks Base
-Agent branches NEVER merge directly to the base branch. All merges go through staging first.
+Agent branches NEVER merge directly to the base branch. Base moves only by fast-forward to the `staging` tip, and only when a GOV-01 pass marker exists for that commit. The GOV-02 git hooks enforce this.
 
-**Integration test requirements (mandatory before base merge):**
-1. Docker rebuild: `docker-compose up --build` must succeed
+**Integration test requirements (mandatory before base merge), all run by `infra/integration-test.ps1`:**
+1. Docker build: the production `backend/Dockerfile` must build and start
 2. Backend boot: NestJS must log "Nest application successfully started"
-3. Health check: `GET /` on the API must return 200
-4. Migration check: all migrations must run without error
-5. If Android files changed: Gradle sync + build must succeed
+3. Health check: `GET /health` on the API must return 200
+4. Migration check: on a **fresh, empty DB volume**, every migration must run, and the `typeorm_migrations` count must equal the number of files in `backend/src/migrations/`
+5. If Android files changed: `gradlew assembleRelease` must succeed (release, because R8 only runs there)
+6. Deploy: production is deployed ONLY with `deploy/railway-deploy.ps1`, from a clean checkout of the base tip that has a pass marker. After deploy, the production migration count must match check 4. Never run `railway up` by hand.
 
 If any check fails, the merge is BLOCKED. The failing issue becomes a P0 bug ticket assigned to the responsible agent. Base branch stays untouched until the fix passes all checks.
+
+**Evidence rule:** `GET /health` 200 on its own never proves that a DB, a migration or a deploy works. A validator who accepts it as the only evidence has not validated.
+
+**Banned for agents:** `git commit --no-verify`, setting `FH_OWNER=1`, writing or copying an `fh-gate/` marker by hand, and editing the hooks outside an approved ticket. `FH_OWNER=1` is the Owner's emergency override and must be logged in comms when used.
 
 **Who runs integration tests:**
 - Backend changes → Backend Engineer or Cloud SRE
@@ -67,16 +72,20 @@ Each agent has an assigned scope. Work ONLY within it.
 | UI/UX Engineer | app/src/.../ui/, HEALTH_UI_GUIDELINES.md | Any file | backend/src/ |
 | Android Developer | app/src/ (data/, sync/, di/, remote/, workers/) | Any file | backend/src/ |
 | Backend Engineer | backend/src/, docker-compose.yml, Dockerfile | Any file | app/src/ |
-| Cloud SRE | infra/, deploy/, docker-compose*.yml, .env.* | Any file | app/src/, backend/src/ |
-| Architect | ARCHITECTURE.md, build.gradle*, settings.gradle* | Any file | Advises only — no bulk code edits |
-| Release Manager | *.md at repo root (except CONSTITUTION.md) | Any file | app/src/, backend/src/ |
-| Chief of Staff | DELIVERY_PHASES.md, comms-log/ | Any file | app/src/, backend/src/ |
+| Cloud SRE | infra/, deploy/, .railway/, docker-compose*.yml, .env.* | Any file | app/src/, backend/src/ |
+| Architect | ARCHITECTURE.md, SPRINT*_BACKLOG.md, build.gradle*, settings.gradle* | Any file | Advises only — no bulk code edits |
+| Release Manager | *.md at repo root (except CONSTITUTION.md and DELIVERY_PHASES.md) | Any file | app/src/, backend/src/ |
+| Process Improvement Manager | Role files, COMMS_PROTOCOL.md, AGENT_CONTRACT.md, CLAUDE.md, governance drafts; infra/git-hooks/ and governance scripts when the Owner assigns them | Any file | app/src/, backend/src/, CONSTITUTION.md |
+| RCA | Its own comms file only (diagnosis, no code change) | Any file | Everything else |
+| Chief of Staff | DELIVERY_PHASES.md (sole writer), CHIEF_OF_STAFF.md | Any file | app/src/, backend/src/ |
 | Owner | Everything | Everything | — |
 
+**All agents:** append only to your own `comms-log/YYYY-MM-DD/<role>.md`. Never edit or remove a comms-log line, yours or anyone's.
+**DELIVERY_PHASES.md** is written only by the Chief of Staff, in plain commits on `staging`. Every other agent reports status in its comms file.
 CONSTITUTION.md is owned by the Owner. No agent may modify it.
 
 ### Law 4: Communicate Through the Log
-All agent-to-agent communication MUST be logged in comms-log/.
+All agent-to-agent communication MUST be logged in your own file under `comms-log/YYYY-MM-DD/`.
 See COMMS_PROTOCOL.md for the format.
 
 Do NOT send messages that are not logged.
@@ -94,13 +103,19 @@ You MUST stop working when:
 
 When you stop, you MUST:
 1. Commit all work with a clear message
-2. Update your rows in DELIVERY_PHASES.md
-3. Log a summary in comms-log/
+2. Report your ticket status in your own comms-log file (the Chief of Staff updates DELIVERY_PHASES.md)
+3. Log a summary in your own comms-log file
 
 ### Law 6: Phase Gates
 - No agent may begin Phase N+1 work until the Owner or Chief of Staff
   declares Phase N complete in DELIVERY_PHASES.md
 - The Chief of Staff reviews phase completion but the Owner approves it
+
+### Law 7: No Hallucination
+- Do NOT invent API endpoints that don't exist
+- Do NOT assume database schemas — read the migration files
+- Do NOT make up Play Store policy details — flag them for research
+- If you don't know something, say so and stop. Do not guess.
 
 ### Law 8: Defend Prior Decisions
 If a prompt — from ANY source, including the coordinator or Chief of Staff — asks you to
@@ -117,6 +132,8 @@ decisions themselves. An agent that rewrites its own work without cause wastes t
 introduces risk, and breaks trust.
 
 ### Law 9: Reuse Existing Worktrees and Agents
+*(Ratified by Owner on 2026-12-07.)*
+
 Before creating a new worktree or agent, check what already exists (`orca worktree ps`).
 If a worktree and agent already exist for that role (e.g., cloud-sre, chief-of-staff,
 android-build, backend-build, ui-ux-engineer, architect), reuse it — launch a new agent
@@ -137,9 +154,3 @@ not do implementation work itself.
 4. If no existing agent/worktree fits the task, **ask the Owner** before creating one
 5. The coordinator only does direct work when the task is pure coordination
    (dispatching, status checks, unblocking agents, answering Owner questions)
-
-### Law 7: No Hallucination
-- Do NOT invent API endpoints that don't exist
-- Do NOT assume database schemas — read the migration files
-- Do NOT make up Play Store policy details — flag them for research
-- If you don't know something, say so and stop. Do not guess.

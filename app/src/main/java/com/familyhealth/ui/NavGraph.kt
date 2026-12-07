@@ -22,6 +22,7 @@ import com.google.firebase.auth.FirebaseAuth
 
 sealed class Screen(val route: String) {
     object Landing       : Screen("landing")
+    object Bootstrap     : Screen("bootstrap")
     object Login         : Screen("login")
     object Onboarding    : Screen("onboarding")
     object JoinHousehold : Screen("join-household")
@@ -52,9 +53,17 @@ private fun String.decode() = java.net.URLDecoder.decode(this, "UTF-8")
 fun FamilyHealthNavHost() {
     val nav = rememberNavController()
     val isLoggedIn = FirebaseAuth.getInstance().currentUser != null
-    val start = if (isLoggedIn) Screen.Dashboard.route else Screen.Landing.route
+    val start = if (isLoggedIn) Screen.Bootstrap.route else Screen.Landing.route
 
     NavHost(navController = nav, startDestination = start) {
+
+        composable(Screen.Bootstrap.route) {
+            BootstrapScreen(
+                onReady = { nav.navigate(Screen.Dashboard.route) { popUpTo(0) } },
+                onNeedsOnboarding = { nav.navigate(Screen.Onboarding.route) { popUpTo(0) } },
+                onSignedOut = { nav.navigate(Screen.Login.route) { popUpTo(0) } },
+            )
+        }
 
         composable(Screen.Landing.route) {
             LandingScreen(
@@ -101,6 +110,7 @@ fun FamilyHealthNavHost() {
 
         composable(Screen.Dashboard.route) {
             DashboardScreen(
+                onSignInAgain = { nav.navigate(Screen.Login.route) { popUpTo(0) } },
                 onManageMembers = { nav.navigate(Screen.SubjectList.route) },
                 onAddSubject = { nav.navigate(Screen.SubjectForm.withId(null)) },
                 onLogBp = { id -> nav.navigate(Screen.BpEntry.withSubject(id)) },
